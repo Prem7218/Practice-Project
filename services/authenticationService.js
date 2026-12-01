@@ -1,8 +1,8 @@
 
-const { sendErrorResp, sendSuccessResp } = require('../utils/response');
-const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
 const { AuthCheck, ForgotPasswordRequests } = require('../models/relation_models/relation');
+const { sendErrorResp, sendSuccessResp } = require('../utils/response');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcrypt');
 
 const getAllUsers = async (res) => {
 
@@ -128,8 +128,8 @@ const getRegisterUser =async ({ name, email, phone, password }, res) => {
 }
 
 module.exports = {
-    getAllUsers,
     getVerifyUser,
     getRegisterUser,
-    getUpdatePassword
+    getUpdatePassword,
+    getAllUsers
 }

@@ -1,11 +1,15 @@
 
+const host = 'https://localhost:5000'
+const pay = `${host}/payroute/pay`;
+const pay_status = `${host}/payroute/payment-status`;
+
 const cashfree = Cashfree({
     mode: "sandbox",
 });
 
 document.getElementById('renderBtn').addEventListener("click", async () => {
     try {
-        const response = await fetch("http://localhost:5000/payroute/pay", {
+        const response = await fetch(pay, {
             method: "POST",
         });
 
@@ -37,7 +41,7 @@ document.getElementById('renderBtn').addEventListener("click", async () => {
         if(result.paymentDetails) {
             console.log('Payment has been completed');
 
-            const response = await fetch(`http://localhost:5000/payroute/payment-status/${orderId}`);
+            const response = await fetch(`${pay_status}/${orderId}`);
 
             const data = await response.json();
             alert('Your payment is ' + data.orderStatus)

@@ -1,11 +1,12 @@
 
-const host = 'http://localhost:5000';
+const host = 'https://localhost:5000';
 const end_point = 'expense/data';
 let id = null;
 
 const pageSize = document.getElementById('pageSize');
 let currentPage = 1;
 let expenses = [];
+let totalDownloads = [];
 
 const form = document.getElementById('form');
 const ul = document.getElementById('output');
@@ -19,6 +20,81 @@ const pagination = document.getElementById('pagination');
 const submit = document.getElementById('submitBtn');
 const output = document.getElementById('message');
 const logout = document.getElementById('logoutBtn');
+const downloadBtn = document.getElementById("downloadReport");
+const expenseTableBody = document.getElementById("expenseTableBody");
+const expenseTable = document.getElementById('expenseTable');
+const reportSection = document.getElementById('reportSection');
+const reportCount = document.getElementById('reportCount');
+
+function formatDate(dateString) {
+    return new Date(dateString).toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        dateStyle: 'short',
+        timeStyle: 'short'
+    });
+}
+
+function createRow(filename, fileURL, date) {
+
+    const tr = document.createElement('tr');
+        
+    const link = document.createElement('a');
+    link.href = fileURL;
+    link.target = '_blank';
+    link.textContent = fileURL;
+
+    for(let i = 0; i < 3; i++) {
+        const td = document.createElement('td');
+
+        switch(i) {
+            case 0:
+                td.textContent = filename;
+                break;  
+
+            case 1:
+                td.textContent = formatDate(date);
+                break;
+
+            default:
+                td.appendChild(link);
+                break;
+        }
+
+        tr.appendChild(td);
+    }
+
+    return tr;
+}
+
+function updateReportVisibility() {
+
+    const totalReports =
+        expenseTableBody.querySelectorAll('tr').length;
+
+    reportSection.classList.toggle('show', totalReports > 0);
+
+    reportCount.textContent =
+        `${totalReports} ${totalReports === 1 ? 'Report' : 'Reports'}`;
+}
+
+downloadBtn.addEventListener("click",async () => { 
+    try {
+        const resp = await axios.get(`${host}/file/download`, {
+            headers: {
+                Authorization: `Bearer ${sessionStorage.getItem('user')}`
+            }
+        });
+
+        const { fileURL, filename, date } = resp.data.data;
+        const tr = createRow(filename, fileURL, date);
+        expenseTableBody.appendChild(tr);
+        
+        updateReportVisibility();
+        
+    } catch(error) {
+        console.log('Download Error: ', error);
+    }
+});
 
 function getRecordsPerPage() {
     return Number(pageSize.value);
@@ -26,7 +102,7 @@ function getRecordsPerPage() {
 
 logout.addEventListener('click', () => {
     sessionStorage.removeItem('user');
-    window.location.href = 'http://localhost:5000';
+    window.location.href = host;
 });
 
 pageSize.addEventListener('change', () => {
@@ -188,10 +264,10 @@ async function loadContent() {
         ul.innerHTML = '';
         usersList.innerHTML = '';
 
+        const userId = sessionStorage.getItem('user');
+
         const resp = await axios.get(`${host}/${end_point}`, {
-            params: {
-                userId: sessionStorage.getItem('user')
-            }
+            params: { userId }
         });
 
         const response = await axios.get(`${host}/auth/users`);
@@ -240,7 +316,27 @@ async function loadContent() {
     }
 }
 
-window.addEventListener('DOMContentLoaded', loadContent);
+window.addEventListener('DOMContentLoaded', async () => {
+    await loadContent();
+
+    const userId = sessionStorage.getItem('user');
+    expenseTableBody.innerHTML = '';
+
+    const allDownloadFilesResp = await axios.get(`${host}/file/data/download`, {
+        params: { userId }
+    });
+
+    totalDownloads = allDownloadFilesResp.data?.data || [];
+
+    for (let download of totalDownloads) {
+        const { filename, fileURL, date } = download;
+
+        const tr = createRow(filename, fileURL, date);
+        expenseTableBody.appendChild(tr);
+    }
+
+    updateReportVisibility();
+});
 
 form.addEventListener('submit',async (e) => {
     e.preventDefault();
@@ -255,7 +351,7 @@ form.addEventListener('submit',async (e) => {
         if(!userId) {
             output.innerText = 'Please login first!';
             alert('Please login first!');
-            window.location.href = 'http://localhost:5000/';
+            window.location.href = host;
             return ;
         }
 

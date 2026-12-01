@@ -15,6 +15,7 @@ const authRouter = require('./routes/authentication');
 const expenseRouter = require('./routes/expenseRoute');
 const paymentRouter = require('./routes/paymentsRoute');
 const mailRouter = require('./routes/mailRoute');
+const fileDownloadRouter = require('./routes/fileReportRoute');
 
 const privateKey = fs.readFileSync('server.key');
 const certificate = fs.readFileSync('server.cert');
@@ -35,7 +36,7 @@ app.use('/', authRouter);
 app.use('/payroute', paymentRouter);
 app.use('/expense', expenseRouter);
 app.use('/mail', mailRouter);
-
+app.use('/file', fileDownloadRouter);
 // 404 Handler
 app.use((req, res) => {
     return sendErrorResp(res, 404, 'Page not found!', true);
@@ -52,9 +53,13 @@ const startServer = async () => {
 
         console.log('Tables synchronized!');
 
+        // app.listen(process.env.PORT, () => {
+        //     console.log(`Server Hosted: http://localhost:${process.env.PORT || 5000}`);
+        // });
+
         https
             .createServer({ key: privateKey, cert: certificate }, app)
-            .listen(() => {
+            .listen(process.env.PORT || 5000, () => {
                 console.log(`Server Hosted: https://localhost:${process.env.PORT || 5000}`);
             });
 

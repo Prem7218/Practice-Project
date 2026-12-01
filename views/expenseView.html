@@ -385,6 +385,198 @@
             white-space: nowrap;
         }
 
+        .report-download {
+			position: fixed;
+			right: 24px;
+			bottom: 24px;
+			z-index: 10;
+			padding: 12px 18px;
+			border: 0;
+			border-radius: 8px;
+			background: #5148e5;
+			color: #fff;
+			font: inherit;
+			font-weight: 600;
+			cursor: pointer;
+			box-shadow: 0 4px 12px rgba(16, 24, 40, .2);
+		}
+		.report-download:hover { background:black; }
+
+        .report-section {
+            display: none;
+            margin-top: 35px;
+            padding-top: 28px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .report-section.show {
+            display: block;
+        }
+
+        /* Report Header */
+
+        .report-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .report-header h2 {
+            margin: 0 0 7px;
+            font-size: 1.25rem;
+            color: #1f2937;
+        }
+
+        .report-header p {
+            margin: 0;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        /* Report Count */
+
+        .report-count {
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Table Wrapper */
+
+        .report-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: white;
+        }
+
+        /* Table */
+
+        #expenseTable {
+            width: 100%;
+            min-width: 600px;
+            border-collapse: collapse;
+            font-size: 14px;
+            background: white;
+        }
+
+        /* Table Heading */
+
+        #expenseTable thead {
+            background: #f8fafc;
+        }
+
+        #expenseTable th {
+            padding: 16px 18px;
+            color: #475569;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        /* Table Data */
+
+        #expenseTable td {
+            padding: 17px 18px;
+            color: #374151;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        /* File Name */
+
+        #expenseTable td:first-child {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        /* Download Link */
+
+        #expenseTable td a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 13px;
+            border-radius: 6px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: 0.2s ease;
+        }
+
+        #expenseTable td a:hover {
+            background: #2563eb;
+            color: white;
+        }
+
+        /* Hover Effect */
+
+        #expenseTable tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        #expenseTable tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        /* Last Row */
+
+        #expenseTable tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Mobile Responsive */
+
+        @media (max-width: 600px) {
+            .report-header {
+                align-items: flex-start;
+            }
+
+            .report-header h2 {
+                font-size: 18px;
+            }
+
+            .report-header p {
+                font-size: 12px;
+            }
+
+            .report-count {
+                font-size: 11px;
+            }
+        }
+
+        @media print {
+            body {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            * {
+                visibility: visible;
+            }
+
+            .report-download {
+                display: none;
+            }
+
+            #downloadReport {
+                display: none;
+            }
+        }
+
         /* Tablet */
         @media (max-width: 700px) {
             #pagination {
@@ -507,7 +699,6 @@
 
                 </form>
             </section>
-
         </div>
 
         <!-- Expense List -->
@@ -518,6 +709,39 @@
         </section>
     </main>
 
+    <!-- Expense Report History -->
+    <section class="report-section" id="reportSection">
+        <div class="report-header">
+            <div>
+                <h2>Expense Report History</h2>
+                <p>View and access your previously generated reports.</p>
+            </div>
+
+            <span class="report-count" id="reportCount">0 Reports</span>
+        </div>
+
+        <div class="report-table-wrapper">
+            <table id="expenseTable">
+                <thead>
+                    <tr>
+                        <th>File Name</th>
+                        <th>Generated Date</th>
+                        <th>Download Report</th>
+                    </tr>
+                </thead>
+
+                <tbody id="expenseTableBody">
+                    <!-- Dynamic rows -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div id="downloadReport" class="report-download" type="button">
+        Download Report
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script src="/js/expense.js"></script>
 </body>

@@ -1,6 +1,5 @@
 
-const host = 'http://localhost:5000';
-
+const host = 'https://localhost:5000';
 const form = document.getElementById('form');
 
 const title = document.getElementById('form-title');
