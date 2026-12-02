@@ -2,7 +2,7 @@ require('dotenv').config();
 
 const express = require('express');
 const morgan = require('morgan');
-const https = require('https');
+// const https = require('https');
 const path = require('path');
 const fs = require('fs');
 
@@ -17,8 +17,8 @@ const paymentRouter = require('./routes/paymentsRoute');
 const mailRouter = require('./routes/mailRoute');
 const fileDownloadRouter = require('./routes/fileReportRoute');
 
-const privateKey = fs.readFileSync('server.key');
-const certificate = fs.readFileSync('server.cert');
+// const privateKey = fs.readFileSync('server.key');
+// const certificate = fs.readFileSync('server.cert');
 
 const accessLogStream = fs.createWriteStream(
     path.join(__dirname, 'access.log'), 
@@ -53,15 +53,15 @@ const startServer = async () => {
 
         console.log('Tables synchronized!');
 
-        // app.listen(process.env.PORT, () => {
-        //     console.log(`Server Hosted: http://localhost:${process.env.PORT || 5000}`);
-        // });
+        app.listen(process.env.PORT, () => {
+            console.log(`Server Hosted: http://localhost:${process.env.PORT || 5000}`);
+        });
 
-        https
-            .createServer({ key: privateKey, cert: certificate }, app)
-            .listen(process.env.PORT || 5000, () => {
-                console.log(`Server Hosted: https://localhost:${process.env.PORT || 5000}`);
-            });
+        // https
+            // .createServer({ key: privateKey, cert: certificate }, app)
+            // .listen(process.env.PORT || 5000, () => {
+            //     console.log(`Server Hosted: https://localhost:${process.env.PORT || 5000}`);
+            // });
 
     } catch (error) {
         console.error('Server startup failed:', error);
