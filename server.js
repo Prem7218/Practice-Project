@@ -53,7 +53,7 @@ const startServer = async () => {
 
         console.log('Tables synchronized!');
 
-        app.listen(process.env.PORT, () => {
+        app.listen(process.env.PORT || 5000, () => {
             console.log(`Server Hosted: http://localhost:${process.env.PORT || 5000}`);
         });
 
