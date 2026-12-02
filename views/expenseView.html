@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Expense</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: #f3f6fb;
+            color: #1f2937;
+            font-family: Arial, sans-serif;
+        }
+
+        .expense-card {
+            width: min(100%, 480px);
+            padding: 32px;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(31, 41, 55, 0.1);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 1.75rem;
+        }
+
+        .intro {
+            margin: 0 0 24px;
+            color: #6b7280;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 96px;
+            resize: vertical;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: 2px solid #bfdbfe;
+            border-color: #2563eb;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: 0;
+            border-radius: 6px;
+            background: #2563eb;
+            color: #fff;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        /* Expense List */
+        #output {
+            list-style: none;
+            padding: 0;
+            margin: 25px 0 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Individual List Item */
+        .web-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f9fafb;
+        }
+
+        .web-link p {
+            margin: 0;
+            margin-right: auto;
+        }
+
+        /* Common Button Styling */
+        .web-link button {
+            width: auto;
+            padding: 8px 14px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Delete Button */
+        .delete-bookmark {
+            background: #dc2626;
+        }
+
+        .delete-bookmark:hover {
+            background: #b91c1c;
+        }
+
+        /* Edit Button */
+        .edit-bookmark {
+            background: #f59e0b;
+        }
+
+        .edit-bookmark:hover {
+            background: #d97706;
+        }
+
+
+        /* Main Dashboard */
+        .expense-card {
+            width: min(100%, 1100px);
+            padding: 30px;
+        }
+
+        /* Header */
+        .page-header {
+            margin-bottom: 25px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .page-header h1 {
+            margin-bottom: 8px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .page-size-select {
+            width: auto;
+            min-width: 72px;
+            padding: 9px 30px 9px 12px;
+        }
+
+        .logout-button {
+            width: auto;
+            flex-shrink: 0;
+            padding: 9px 16px;
+            background: #4b5563;
+        }
+
+        .logout-button:hover {
+            background: #374151;
+        }
+
+        /* Two Column Layout */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        /* Left Sidebar */
+        .left-side {
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: #f9fafb;
+        }
+
+        .left-side h2,
+        .right-side h2,
+        .expense-list-section h2 {
+            margin: 0 0 8px;
+            font-size: 1.2rem;
+        }
+
+        .sidebar-intro {
+            margin: 0 0 18px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        /* Users List */
+        #users {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+
+            max-height: 250px;
+            overflow-y: auto;
+            overflow-x: hidden;
+
+            padding-right: 6px;
+        }
+
+        /* Custom Scrollbar */
+        #users::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        #users::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        #users::-webkit-scrollbar-thumb {
+            background: #9ca3af;
+            border-radius: 10px;
+        }
+
+        #users::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-weight: 700;
+        }
+
+        .user-details {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .user-details p {
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .user-total {
+            margin-top: 5px !important;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        /* Right Side Form */
+        .right-side {
+            padding: 25px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: white;
+        }
+
+        .right-side .intro {
+            margin-bottom: 22px;
+        }
+
+        /* Expense List Section */
+        .expense-list-section {
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 700px) {
+            .page-header {
+                align-items: center;
+            }
+
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .expense-card {
+                padding: 20px;
+            }
+        }
+
+        #pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            width: 100%;
+            margin: 25px 0;
+        }
+
+        /* Expense Count */
+        #pagination p {
+            flex-basis: 100%;
+            text-align: center;
+            margin: 0 0 5px;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        /* Pagination Buttons */
+        #pagination button {
+            width: auto;
+            flex: 1 1 auto;
+            min-width: 65px;
+            max-width: 110px;
+            padding: 9px 12px;
+
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        #pagination button:hover:not(:disabled) {
+            background: #1d4ed8;
+        }
+
+        #pagination button:disabled {
+            background: #aaa;
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* Current Page */
+        #pagination span {
+            flex: 0 0 auto;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .report-download {
+			position: fixed;
+			right: 24px;
+			bottom: 24px;
+			z-index: 10;
+			padding: 12px 18px;
+			border: 0;
+			border-radius: 8px;
+			background: #5148e5;
+			color: #fff;
+			font: inherit;
+			font-weight: 600;
+			cursor: pointer;
+			box-shadow: 0 4px 12px rgba(16, 24, 40, .2);
+		}
+		.report-download:hover { background:black; }
+
+        .report-section {
+            display: none;
+            margin-top: 35px;
+            padding-top: 28px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .report-section.show {
+            display: block;
+        }
+
+        /* Report Header */
+
+        .report-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .report-header h2 {
+            margin: 0 0 7px;
+            font-size: 1.25rem;
+            color: #1f2937;
+        }
+
+        .report-header p {
+            margin: 0;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        /* Report Count */
+
+        .report-count {
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Table Wrapper */
+
+        .report-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: white;
+        }
+
+        /* Table */
+
+        #expenseTable {
+            width: 100%;
+            min-width: 600px;
+            border-collapse: collapse;
+            font-size: 14px;
+            background: white;
+        }
+
+        /* Table Heading */
+
+        #expenseTable thead {
+            background: #f8fafc;
+        }
+
+        #expenseTable th {
+            padding: 16px 18px;
+            color: #475569;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        /* Table Data */
+
+        #expenseTable td {
+            padding: 17px 18px;
+            color: #374151;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        /* File Name */
+
+        #expenseTable td:first-child {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        /* Download Link */
+
+        #expenseTable td a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 13px;
+            border-radius: 6px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: 0.2s ease;
+        }
+
+        #expenseTable td a:hover {
+            background: #2563eb;
+            color: white;
+        }
+
+        /* Hover Effect */
+
+        #expenseTable tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        #expenseTable tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        /* Last Row */
+
+        #expenseTable tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Mobile Responsive */
+
+        @media (max-width: 600px) {
+            .report-header {
+                align-items: flex-start;
+            }
+
+            .report-header h2 {
+                font-size: 18px;
+            }
+
+            .report-header p {
+                font-size: 12px;
+            }
+
+            .report-count {
+                font-size: 11px;
+            }
+        }
+
+        @media print {
+            body {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            * {
+                visibility: visible;
+            }
+
+            .report-download {
+                display: none;
+            }
+
+            #downloadReport {
+                display: none;
+            }
+        }
+
+        /* Tablet */
+        @media (max-width: 700px) {
+            #pagination {
+                gap: 7px;
+            }
+
+            #pagination button {
+                padding: 9px 8px;
+                font-size: 13px;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 480px) {
+            #pagination {
+                gap: 5px;
+            }
+
+            #pagination button {
+                flex: 1 1 0;
+                min-width: 0;
+                max-width: none;
+                padding: 9px 3px;
+                font-size: 11px;
+            }
+
+            #pagination span {
+                font-size: 11px;
+            }
+
+            #pagination p {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="expense-card">
+        <header class="page-header">
+            <div>
+                <h1>Expense Dashboard</h1>
+                <p class="intro">Manage expenses and track user spending.</p>
+            </div>
+
+            <div class="header-actions">
+                <select class="page-size-select" id="pageSize" name="pageSize" aria-label="Expenses per page">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="15">15</option>
+                    <option value="20">20</option>
+                    <option value="25">25</option>
+                </select>
+                <button class="logout-button" id="logoutBtn" type="button">Logout</button>
+            </div>
+        </header>
+
+        <div class="dashboard-layout">
+
+            <!-- Left Side: Users List -->
+            <aside class="left-side">
+                <h2>Top Spenders</h2>
+                <p class="sidebar-intro">Users ranked by total expenses</p>
+
+                <ul id="users">
+                    <!-- Users will be dynamically added here -->
+                </ul>
+            </aside>
+
+            <!-- Right Side: Expense Form -->
+            <section class="right-side">
+                <h2>Add an Expense</h2>
+                <p class="intro">Enter your expense details below.</p>
+
+                <form id="form">
+
+                    <div class="form-group">
+                        <label for="expense">Expense amount</label>
+                        <input
+                            type="number"
+                            id="expense"
+                            name="expense"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="0.00"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea
+                            id="description"
+                            name="description"
+                            placeholder="What was this expense for?"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" name="category" required>
+                            <option value="" disabled selected>Select a category</option>
+                            <option value="food">Food</option>
+                            <option value="transport">Transportation</option>
+                            <option value="housing">Housing</option>
+                            <option value="utilities">Utilities</option>
+                            <option value="health">Health</option>
+                            <option value="entertainment">Entertainment</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <p id="message"></p>
+
+                    <button id="submitBtn" type="submit">
+                        Add Expense
+                    </button>
+
+                </form>
+            </section>
+        </div>
+
+        <!-- Expense List -->
+        <section class="expense-list-section">
+            <h2>Recent Expenses</h2>
+            <ul id="output"></ul>
+            <div id="pagination"></div>
+        </section>
+    </main>
+
+    <!-- Expense Report History -->
+    <section class="report-section" id="reportSection">
+        <div class="report-header">
+            <div>
+                <h2>Expense Report History</h2>
+                <p>View and access your previously generated reports.</p>
+            </div>
+
+            <span class="report-count" id="reportCount">0 Reports</span>
+        </div>
+
+        <div class="report-table-wrapper">
+            <table id="expenseTable">
+                <thead>
+                    <tr>
+                        <th>File Name</th>
+                        <th>Generated Date</th>
+                        <th>Download Report</th>
+                    </tr>
+                </thead>
+
+                <tbody id="expenseTableBody">
+                    <!-- Dynamic rows -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div id="downloadReport" class="report-download" type="button">
+        Download Report
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="/js/expense.js"></script>
+</body>
+</html>
