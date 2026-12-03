@@ -1,5 +1,5 @@
 
-const host = 'https://localhost:5000';
+const host = 'http://13.204.80.0';
 const end_point = 'expense/data';
 let id = null;
 

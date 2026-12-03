@@ -54,13 +54,13 @@ const startServer = async () => {
         console.log('Tables synchronized!');
 
         // app.listen(process.env.PORT, () => {
-        //     console.log(`Server Hosted: http://localhost:${process.env.PORT || 5000}`);
+        //     console.log(`Server Hosted: http://13.204.80.0`);
         // });
 
         https
             .createServer({ key: privateKey, cert: certificate }, app)
             .listen(process.env.PORT || 5000, () => {
-                console.log(`Server Hosted: https://localhost:${process.env.PORT || 5000}`);
+                console.log(`Server Hosted: http://13.204.80.0`);
             });
 
     } catch (error) {
