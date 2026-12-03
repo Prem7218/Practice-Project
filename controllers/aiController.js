@@ -1,11 +1,6 @@
 
-const path = require('path');
 const aiService = require('../services/aiService');
-const { sendErrorResp, sendSuccessResp } = require('../../utils/response');
-
-const loadAIPage = (req, res) => {
-    return res.sendFile(path.join(__dirname, '..', 'views', 'ai.html'));
-}
+const { sendErrorResp, sendSuccessResp } = require('../utils/response');
 
 const getResponse = async (req, res) => {
     const { ask } = req.body;
@@ -30,6 +25,5 @@ const getResponse = async (req, res) => {
 }
 
 module.exports = {
-    loadAIPage,
     getResponse
 };

@@ -1,7 +1,11 @@
 
-const host = 'http://13.204.80.0';
+const host = 'http://localhost:5000';
 const end_point = 'expense/data';
 let id = null;
+
+let debounceId = null;
+let requestId = 0;
+let typingId;
 
 const pageSize = document.getElementById('pageSize');
 let currentPage = 1;
@@ -25,6 +29,62 @@ const expenseTableBody = document.getElementById("expenseTableBody");
 const expenseTable = document.getElementById('expenseTable');
 const reportSection = document.getElementById('reportSection');
 const reportCount = document.getElementById('reportCount');
+
+const ai_category = document.getElementById('ai-suggest-category');
+
+description.addEventListener('input', async (e) => {
+
+    const ask = e.target.value.trim();
+
+    clearTimeout(debounceId);
+    clearInterval(typingId);
+
+    const currentRequest = ++requestId;
+
+    if(!ask) {
+        ai_category.innerText = 'AI Response';
+        return ;
+    }
+
+    let dots = 0;
+
+    ai_category.innerText = 'thinking';
+    typingId = setInterval(() => {
+
+        dots = (dots + 1) % 4;
+        ai_category.innerText = 'thinking' + '.'.repeat(dots);
+
+    }, 400);
+
+    debounceId = setTimeout(async () => {
+
+        try {
+            const resp = await fetch('/ai', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ ask: ask + `With Budget of ${expense.value || 0}` })
+            });
+
+            if(!resp.ok) {
+                throw new Error('AI request failed');
+            }
+
+            const data = await resp.json();
+
+            if(currentRequest !== requestId) return;
+
+            clearInterval(typingId);
+            ai_category.innerText = data.data?.answer || 'Other';
+
+        } catch(error) {
+            if(currentRequest !== requestId) return;
+            clearInterval(typingId);
+            ai_category.innerText = 'AI Response';
+        }
+    }, 1000);
+});
 
 function formatDate(dateString) {
     return new Date(dateString).toLocaleString('en-IN', {
