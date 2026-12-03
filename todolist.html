@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>To-Do List</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 48px 20px;
+        font-family: Arial, sans-serif;
+        color: #1f2937;
+        background: #f3f5f9;
+      }
+      .todo-card {
+        width: min(100%, 620px);
+        margin: 0 auto;
+        padding: 32px;
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(31, 41, 55, 0.08);
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 2rem;
+      }
+      .subtitle {
+        margin: 0 0 24px;
+        color: #6b7280;
+      }
+      .task-form {
+        display: grid;
+        grid-template-columns: 1fr 160px auto;
+        gap: 10px;
+      }
+      input,
+      button {
+        font: inherit;
+      }
+      .task-form input {
+        min-width: 0;
+        padding: 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+      }
+      button {
+        padding: 10px 14px;
+        border: 0;
+        border-radius: 8px;
+        color: #fff;
+        background: #4f46e5;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #4338ca;
+      }
+      ul {
+        display: grid;
+        gap: 10px;
+        margin: 24px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .task-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+      }
+      .task-item input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #4f46e5;
+      }
+      .task-details {
+        flex: 1;
+        min-width: 0;
+      }
+      .task-name {
+        display: block;
+        overflow-wrap: anywhere;
+      }
+      .task-date {
+        display: block;
+        margin-top: 4px;
+        color: #6b7280;
+        font-size: 0.85rem;
+      }
+      .task-item.completed .task-name {
+        color: #9ca3af;
+        text-decoration: line-through;
+      }
+      .delete-button {
+        background: #dc2626;
+      }
+      .delete-button:hover {
+        background: #b91c1c;
+      }
+      .empty-message {
+        margin: 24px 0 0;
+        color: #6b7280;
+        text-align: center;
+      }
+      @media (max-width: 520px) {
+        body {
+          padding: 24px 14px;
+        }
+        .todo-card {
+          padding: 22px;
+        }
+        .task-form {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="todo-card">
+      <h1>My To-Do List</h1>
+      <p class="subtitle">Add a task and choose when it’s due.</p>
+      <form class="task-form" id="task-form">
+        <input
+          id="task-input"
+          type="text"
+          placeholder="Enter a task"
+          aria-label="Task"
+          required
+        />
+        <input id="due-date-input" type="date" aria-label="Due date" required />
+        <button type="submit">Add task</button>
+      </form>
+      <ul id="task-list" aria-label="Tasks"></ul>
+      <p class="empty-message" id="empty-message">
+        No tasks yet. Add one above.
+      </p>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
