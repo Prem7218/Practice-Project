@@ -1,7 +1,6 @@
 
 const { DownloadFileURL, AuthCheck } = require('../models/relation_models/relation');
 const { sendErrorResp, sendSuccessResp } = require('../utils/response');
-const jwt = require('jsonwebtoken');
 const AWS = require('aws-sdk');
 
 let s3bucket = new AWS.S3({
@@ -9,36 +8,6 @@ let s3bucket = new AWS.S3({
     secretAccessKey: process.env.IAM_KEY,
     region: process.env.AWS_REGION 
 });
-
-const authUserDetails = async (token, req, res, next) => {
-    try {
-
-        if (!token) {
-            return sendErrorResp(res, 401, 'Token is required');
-        }
-
-        // Remove Bearer prefix if present
-        token = token.replace(/^Bearer\s+/i, '');
-
-        // Verify JWT
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-        // Fetch user from database
-        const user = await AuthCheck.findByPk(decoded.userId);
-
-        if (!user) {
-            return sendErrorResp(res, 401, 'User not found');
-        }
-
-        req.user = user;
-        
-        next();
-
-    } catch (error) {
-        console.log(error)
-        return sendErrorResp(res, 500, 'Internal Server Error');
-    }
-}
 
 const getAllDownloadFiles = async (res, userId) => {
     try {
@@ -125,6 +94,5 @@ const expenseDownload = async (res, expenses, filename, userId) => {
 
 module.exports = {
     getAllDownloadFiles,
-    expenseDownload,
-    authUserDetails
+    expenseDownload
 }

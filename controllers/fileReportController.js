@@ -9,12 +9,6 @@ function decode(token) {
     return decoded;
 }
 
-const authenticateUser = async (req, res, next) => {
-    const token = req.header('Authorization');
-
-    return fileReportService.authUserDetails(token, req, res, next);
-};
-
 const allDownloadFiles = async (req, res) => {
     const decoded = decode(req.query.userId);
 
@@ -39,6 +33,5 @@ const downloadExpense = async (req, res) => {
 
 module.exports = {
     allDownloadFiles,
-    downloadExpense,
-    authenticateUser
+    downloadExpense
 }

@@ -2,6 +2,13 @@
 const authService = require('../services/authenticationService');
 const { sendErrorResp } = require('../utils/response');
 const path = require('path');
+const jwt = require('jsonwebtoken');
+
+function decode(token) {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    return decoded;
+}
 
 const loadAuthPage = (req, res) => {
     return res.sendFile(path.join(__dirname, '..', 'views', 'authenticationView.html'));
@@ -13,6 +20,11 @@ const loadUpdatePage = (req, res) => {
 
 const allUsers = (req, res) => {
     return authService.getAllUsers(res);
+}
+
+const updatePremiumStatus =async (req, res) => {
+    const decoded = decode(req.params.id);
+    return authService.updateUserPremium(res, decoded.userId);
 }
 
 const updatePassword = (req, res) => {
@@ -103,5 +115,6 @@ module.exports = {
     loadAuthPage,
     registerUser,
     updatePassword,
-    loadUpdatePage
+    loadUpdatePage,
+    updatePremiumStatus
 }

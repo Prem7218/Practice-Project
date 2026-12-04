@@ -3,8 +3,13 @@ const host = 'http://localhost:5000';
 const end_point = 'expense/data';
 let id = null;
 
+const cashfree = Cashfree({
+    mode: "sandbox"
+});
+
 let debounceId = null;
 let requestId = 0;
+let premium_Id = false;
 let typingId;
 
 const pageSize = document.getElementById('pageSize');
@@ -24,13 +29,68 @@ const pagination = document.getElementById('pagination');
 const submit = document.getElementById('submitBtn');
 const output = document.getElementById('message');
 const logout = document.getElementById('logoutBtn');
+
 const downloadBtn = document.getElementById("downloadReport");
+const premium = document.getElementById('premium');
+
 const expenseTableBody = document.getElementById("expenseTableBody");
 const expenseTable = document.getElementById('expenseTable');
 const reportSection = document.getElementById('reportSection');
 const reportCount = document.getElementById('reportCount');
 
 const ai_category = document.getElementById('ai-suggest-category');
+
+premium.addEventListener('click',async () => {
+    
+    try {
+        const resp = await axios.post(`${host}/payroute/pay`);
+        const userId = sessionStorage.getItem('user');
+
+        const { paymentSessionId, orderId } = resp.data.message;
+
+        await cashfree.checkout({
+            paymentSessionId,
+            redirectTarget: "_modal"
+        });
+
+        const statusResponse = await axios.get(
+            `${host}/payroute/payment-status/${orderId}/${paymentSessionId}`, {
+                headers: {
+                    Authorization: `Bearer ${userId}`
+                }
+            }
+        );
+
+        console.log('status Response:  ', statusResponse.data);
+
+        if (statusResponse.data.data.paymentStatus === "SUCCESS") {
+
+            const pay_resp = await axios.put(`/premium-status/${userId}`);
+            console.log("Pay Response: ",pay_resp.data);
+
+            if(pay_resp.data.data.premium_status) {
+                await loadContent();
+                debounceId = setTimeout(() => {
+                    alert("Premium activated successfully!");
+                    clearTimeout(debounceId);
+                });
+            }
+        }
+        else if (statusResponse.data.data.paymentStatus === "PENDING") {
+            alert("Payment is still processing.");
+        }
+        else {
+            alert("Payment failed.");
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Payment initialization failed:",
+            error.response?.data || error.message
+        );
+    }
+});
 
 description.addEventListener('input', async (e) => {
 
@@ -77,6 +137,10 @@ description.addEventListener('input', async (e) => {
 
             clearInterval(typingId);
             ai_category.innerText = data.data?.answer || 'Other';
+
+            setTimeout(() => {
+                ai_category.innerText = 'AI Response';
+            },10000);
 
         } catch(error) {
             if(currentRequest !== requestId) return;
@@ -366,7 +430,20 @@ async function loadContent() {
         }
 
         // Store all expenses received from backend
-        expenses = resp.data?.data || [];
+        const { expenses: expense, premium_user } = resp.data?.data;
+        premium_Id = premium_user;
+        expenses = expense || [];
+
+        if(!premium_user) {
+            downloadBtn.style.display = 'none';  
+            reportSection.style.display = 'none';
+            premium.style.display = 'block';
+        }
+        else {
+            downloadBtn.style.display = 'block'; 
+            reportSection.style.display = 'block'; 
+            premium.style.display = 'none';
+        }
 
         // Render current page
         displayExpenses(getRecordsPerPage());

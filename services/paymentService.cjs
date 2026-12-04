@@ -1,6 +1,7 @@
 
+const { Payment } = require('../models/relation_models/relation');
 const { Cashfree } = require("cashfree-pg");
-const { default: db } = require("../utils/sequelizeDB");
+const db = require("../utils/sequelizeDB");
 
 const cashfree = new Cashfree(
     Cashfree.SANDBOX,
@@ -49,10 +50,60 @@ const createOrder = async (
     }
 };
 
-const getPaymentStatus = async (orderId) => {
+const getPaymentStatus = async (orderId, paymentSessionId, userId) => {
     
-    const response = await cashfree.PGOrderFetchPayments(orderId);
-    return response.data;
+    try {
+        const response = await cashfree.PGOrderFetchPayments(orderId);
+
+        let payments = response.data;
+        let paymentStatus = 'PENDING';
+
+        if(payments.some(payment => payment.payment_status === "SUCCESS")) {
+            paymentStatus = "SUCCESS";
+        } 
+        else if (
+            payments.length > 0 &&
+            payments.every(payment => payment.payment_status === "FAILED")
+        ) {
+            paymentStatus = "FAILED";
+        }
+
+        for(const payment of payments) {
+
+            await Payment.findOrCreate({
+                where: {
+                    paymentId: payment.cf_payment_id
+                },
+
+                defaults: {
+                    orderId: payment.order_id,
+                    paymentId: payment.cf_payment_id,
+                    orderCurrency: payment.order_currency,
+                    orderAmount: payment.order_amount,
+                    paymentStatus: payment.payment_status,
+                    paymentSessionId,
+                    userId
+                }
+            })
+        }
+
+        console.log('Now Here: 4');
+
+        return {
+            orderId,
+            paymentStatus,
+            payments
+        };
+
+    } catch (error) {
+
+        console.error(
+            "Cashfree Verification Error:",
+            error.response?.data || error.message
+        );
+
+        throw error;
+    }
 }
 
 module.exports = {

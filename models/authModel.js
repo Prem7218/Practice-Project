@@ -29,6 +29,11 @@ const AuthCheck = db.define('AuthCheck', {
     password: {
         type: DataTypes.STRING(255),
         allowNull: false
+    },
+    premium_user: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false
     }
 }, {
     tableName: 'AuthCheck',

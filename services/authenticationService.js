@@ -19,6 +19,37 @@ const getAllUsers = async (res) => {
     }
 }
 
+const updateUserPremium =async (res, userId) => {
+
+    try {
+        const user = await AuthCheck.findByPk(userId);
+
+        if(!user) {
+            return sendErrorResp(res, 404, 'User not found, invalid link');
+        }
+
+        if (user.premium_user) {
+            return sendSuccessResp(
+                res,
+                200,
+                'User already has premium access',
+                { premium_status: true }
+            );
+        }
+        
+        user.premium_user = true;
+        await user.save();
+        
+        return sendSuccessResp(res, 200, 'Premium activated successfully', {
+            premium_status: true
+        });
+
+    } catch(error) {
+        console.error('Premium Activation Error:', error);
+        return sendErrorResp(res, 500, error.message);
+    }
+}
+
 const getUpdatePassword =async ({ updatedPassword, email, id }, res) => {
 
     try {
@@ -131,5 +162,6 @@ module.exports = {
     getVerifyUser,
     getRegisterUser,
     getUpdatePassword,
-    getAllUsers
+    getAllUsers,
+    updateUserPremium
 }

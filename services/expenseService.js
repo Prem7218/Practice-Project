@@ -7,7 +7,7 @@ const getAllExpense =async ({ userId }, res) => {
 
     try {
         const user = await AuthCheck.findByPk(userId, {
-            attributes: [],
+            attributes: ['premium_user'],
             include: [{
                 model: Expense,
                 as: 'expenses',
@@ -23,7 +23,10 @@ const getAllExpense =async ({ userId }, res) => {
             res, 
             200, 
             'User expenses fetched successfully!',
-            user.expenses
+            {
+                premium_user: user.premium_user,
+                expenses: user.expenses
+            }
         );
 
     } catch(error) {

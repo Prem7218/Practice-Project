@@ -3,8 +3,17 @@ const {
     createOrder,
     getPaymentStatus
 } = require('../services/paymentService.cjs');
+const { sendSuccessResp, sendErrorResp } = require('../utils/response');
 
 const path = require('path');
+const jwt = require('jsonwebtoken');
+
+function decode(token) {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    return decoded;
+}
+
 
 const loadPaymentPage = (req, res) => {
     return res.sendFile(path.join(__dirname, '..', 'views', 'cashfreePayment.html'));
@@ -25,35 +34,28 @@ const processPayment = async (req, res) => {
             customerPhone
         );
 
-        return res.status(200).json({
+        sendSuccessResp(res, 200, {
             paymentSessionId: order.payment_session_id,
             orderId
-        })
+        });
 
     } catch(error) {
-        console.log("Error processing payment: ", error.message);
-
-        res.status(500).json({
-            message: "Error processing payment"
-        });
+        sendErrorResp(res, 500, 'Error processing payment');
     }
 };
 
 const paymentStatus = async (req, res) => {
-    try {
-        const { orderId } = req.params;
-        const order = await getPaymentStatus(orderId);
+    try {        
+        const { orderId, paymentSessionId } = req.params;
 
-        return res.status(200).json({
-            orderId: order.order_id,
-            orderStatus: order.order_status
-        });
+        const userId = req.user.userId;
+
+        const result = await getPaymentStatus(orderId, paymentSessionId, userId);
+
+        return sendSuccessResp(res, 200, 'Payment verification completed', result);
+
     } catch (error) {
-        console.error('Status Error:', error.response?.data || error.message);
-
-        return res.status(500).json({
-            message: 'Unable to fetch payment status'
-        });
+        sendErrorResp(res, 500, 'Unable to fetch payment status');
     }
 }
 

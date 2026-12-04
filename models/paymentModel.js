@@ -4,9 +4,9 @@ const db = require('../utils/sequelizeDB');
 
 const Payment = db.define('Payment', {
     paymentId: {
-        type: DataTypes.INTEGER,
-        autoIncrement: true,
-        primaryKey: true
+        type: DataTypes.BIGINT,
+        primaryKey: true,
+        allowNull: false
     },
     orderId: {
         type: DataTypes.STRING,
@@ -30,14 +30,14 @@ const Payment = db.define('Payment', {
         allowNull: false,
         defaultValue: 'INR'
     },
-    paymentSatus: {
+    paymentStatus: {
         type: DataTypes.ENUM(
-            'Pending',
-            'Success',
-            'Failed'
+            'PENDING',
+            'SUCCESS',
+            'FAILED'
         ),
         allowNull: false,
-        defaultValue: 'Pending'
+        defaultValue: 'PENDING'
     }
 }, {
     tableName: 'Payment',
