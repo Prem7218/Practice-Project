@@ -61,12 +61,9 @@ premium.addEventListener('click',async () => {
             }
         );
 
-        console.log('status Response:  ', statusResponse.data);
-
         if (statusResponse.data.data.paymentStatus === "SUCCESS") {
 
             const pay_resp = await axios.put(`/premium-status/${userId}`);
-            console.log("Pay Response: ",pay_resp.data);
 
             if(pay_resp.data.data.premium_status) {
                 await loadContent();
