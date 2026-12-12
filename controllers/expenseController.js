@@ -119,7 +119,7 @@ const updateById = (req, res) => {
 
     return expenseService.getUpdateById({
         expenseId,
-        userId: Number(decoded.userId),
+        userId: decoded.userId,
         expense,
         expense_disc,
         category
