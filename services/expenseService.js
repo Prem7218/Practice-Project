@@ -5,24 +5,27 @@ const { Expense, AuthCheck } = require('../models/relation_models/relation');
 
 const recalculateTotalExpense = async ( userId, transaction ) => {
 
+    const user = await AuthCheck.findByPk(userId, {
+        transaction
+    });
+
+    if (!user) {
+        throw new Error('User not found while updating total expense');
+    }
+
     const usersExpense = await Expense.sum('expense', {
         where: { userId },
         transaction
     });
 
-    const [updatedRows] = await AuthCheck.update(
+    await user.update(
        {
            totalExpense: usersExpense || 0
        },
        {
-           where: { userId },
            transaction
        }
     );
-
-    if(updatedRows === 0) {
-       throw new Error('User not found while updating total expense');
-    }
 
     return usersExpense || 0;
 }

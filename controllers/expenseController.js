@@ -174,7 +174,7 @@ const postExpense = (req, res) => {
         expense,
         expense_disc,
         category,
-        userId: decoded.userId
+        userId: Number(decoded.userId)
     }, res);
 }
 
@@ -199,7 +199,7 @@ const deleteExpenses = (req, res) => {
     }
 
     return expenseService.deleteExpense({
-        expenseId: id, userId: decoded.userId
+        expenseId: id, userId: Number(decoded.userId)
     }, res);
 }
 
