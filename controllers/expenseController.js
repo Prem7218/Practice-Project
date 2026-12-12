@@ -4,10 +4,24 @@ const path = require('path');
 const { sendErrorResp } = require('../utils/response');
 const jwt = require('jsonwebtoken');
 
-function decode(token) {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+function token_to(authHeader) {
 
-    return decoded;
+   try {
+        if(!authHeader || !authHeader.startsWith('Bearer ')) {
+            return null;
+        }
+
+        const token = authHeader.split(' ')[1];
+
+        if(!token) {
+            return null;
+        }
+
+        return jwt.verify(token, process.env.JWT_SECRET);
+   }
+   catch(error) {
+    return null;
+   }
 }
 
 const loadExpensePage = (req, res) => {
@@ -15,18 +29,44 @@ const loadExpensePage = (req, res) => {
 }
 
 const allExpense = (req, res) => {
-    const decoded = decode(req.query.userId);
+    const decoded = token_to(req.headers.authorization);
+
+    if (!decoded || !decoded.userId) {
+        return sendErrorResp(
+            res,
+            401,
+            'User not authenticated'
+        );
+    }
+
     return expenseService.getAllExpense({ userId: decoded.userId }, res);
 };
 
 const updateusersTotalExpense = (req, res) => {
-    const decoded = decode(req.body.userId);
+    const decoded = token_to(req.headers.authorization);
+
+    if (!decoded || !decoded.userId) {
+        return sendErrorResp(
+            res,
+            401,
+            'User not authenticated'
+        );
+    }
+
     return expenseService.updateUsersTotalExpense({ userId: decoded.userId }, res);
 }
 
 const expenseById = (req, res) => {
     const expenseId = Number(req.params.id);
-    const decoded = decode(req.query.userId);
+    const decoded = token_to(req.headers.authorization);
+
+    if (!decoded || !decoded.userId) {
+        return sendErrorResp(
+            res,
+            401,
+            'User not authenticated'
+        );
+    }
 
     if(!Number.isInteger(expenseId) || expenseId <= 0) {
         return sendErrorResp(res, 400, 'Invalid Expense Id!');
@@ -36,11 +76,18 @@ const expenseById = (req, res) => {
 }
 
 const updateById = (req, res) => {
-    const { userId, expense, expense_disc, category } = req.body;
     const expenseId = Number(req.params.id);
-    const decoded = decode(userId);
+    const { expense, expense_disc, category } = req.body;
 
-    console.log(`UserID: `, userId);
+    const decoded = token_to(req.headers.authorization);
+
+    if (!decoded || !decoded.userId) {
+        return sendErrorResp(
+            res,
+            401,
+            'User not authenticated'
+        );
+    }
 
     if(!Number.isInteger(expenseId) || expenseId <= 0) {
         return sendErrorResp(res, 400, 'Invalid Expense Id!');
@@ -68,11 +115,11 @@ const updateById = (req, res) => {
 
     if(typeof category !== 'string' || !category.trim()) {
         return sendErrorResp(res, 400, 'Invalid Expense Discription!');
-    }    
+    }
 
     return expenseService.getUpdateById({
         expenseId,
-        userId: decoded.userId,
+        userId: Number(decoded.userId),
         expense,
         expense_disc,
         category
@@ -80,14 +127,21 @@ const updateById = (req, res) => {
 }
 
 const postExpense = (req, res) => {
-    const { 
-        userId,
-        expense, 
-        expense_disc, 
-        category 
+    const {
+        expense,
+        expense_disc,
+        category
     } = req.body;
 
-    const decoded = decode(userId);
+    const decoded = token_to(req.headers.authorization);
+
+    if (!decoded || !decoded.userId) {
+        return sendErrorResp(
+            res,
+            401,
+            'User not authenticated'
+        );
+    }
 
     if (
         !Number.isInteger(Number(decoded.userId)) ||
@@ -117,7 +171,7 @@ const postExpense = (req, res) => {
     }
 
     return expenseService.postExpenses({
-        expense, 
+        expense,
         expense_disc,
         category,
         userId: decoded.userId
@@ -125,9 +179,16 @@ const postExpense = (req, res) => {
 }
 
 const deleteExpenses = (req, res) => {
-    const userId = req.query.userId;
     const id = Number(req.params.id);
-    const decoded = decode(userId);
+    const decoded = token_to(req.headers.authorization);
+
+    if (!decoded || !decoded.userId) {
+        return sendErrorResp(
+            res,
+            401,
+            'User not authenticated'
+        );
+    }
 
     if(!Number.isInteger(id) || id <= 0) {
         return sendErrorResp(res, 400, 'Invalid Expense Id!');

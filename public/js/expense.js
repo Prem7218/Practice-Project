@@ -1,5 +1,5 @@
 
-const host = 'http://localhost:5000';
+const host = window.location.origin;
 const end_point = 'expense/data';
 let id = null;
 
@@ -41,7 +41,7 @@ const reportCount = document.getElementById('reportCount');
 const ai_category = document.getElementById('ai-suggest-category');
 
 premium.addEventListener('click',async () => {
-    
+
     try {
         const resp = await axios.post(`${host}/payroute/pay`);
         const userId = sessionStorage.getItem('user');
@@ -158,7 +158,7 @@ function formatDate(dateString) {
 function createRow(filename, fileURL, date) {
 
     const tr = document.createElement('tr');
-        
+
     const link = document.createElement('a');
     link.href = fileURL;
     link.target = '_blank';
@@ -170,7 +170,7 @@ function createRow(filename, fileURL, date) {
         switch(i) {
             case 0:
                 td.textContent = filename;
-                break;  
+                break;
 
             case 1:
                 td.textContent = formatDate(date);
@@ -198,7 +198,7 @@ function updateReportVisibility() {
         `${totalReports} ${totalReports === 1 ? 'Report' : 'Reports'}`;
 }
 
-downloadBtn.addEventListener("click",async () => { 
+downloadBtn.addEventListener("click",async () => {
     try {
         const resp = await axios.get(`${host}/file/download`, {
             headers: {
@@ -209,9 +209,9 @@ downloadBtn.addEventListener("click",async () => {
         const { fileURL, filename, date } = resp.data.data;
         const tr = createRow(filename, fileURL, date);
         expenseTableBody.appendChild(tr);
-        
+
         updateReportVisibility();
-        
+
     } catch(error) {
         console.log('Download Error: ', error);
     }
@@ -276,7 +276,7 @@ function displayExpenses(recordsPerPage) {
         `;
 
         li.append(
-            addBtn('delete-bookmark'), 
+            addBtn('delete-bookmark'),
             addBtn('edit-bookmark')
         );
 
@@ -385,10 +385,17 @@ async function loadContent() {
         ul.innerHTML = '';
         usersList.innerHTML = '';
 
-        const userId = sessionStorage.getItem('user');
+        const token = sessionStorage.getItem('user');
+
+        if (!token) {
+           window.location.href = '/';
+           return;
+        }
 
         const resp = await axios.get(`${host}/${end_point}`, {
-            params: { userId }
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
         });
 
         const response = await axios.get(`${host}/auth/users`);
@@ -400,7 +407,7 @@ async function loadContent() {
             li.classList.add('user-item');
 
             const {
-                name, 
+                name,
                 totalExpense
             } = user;
 
@@ -432,13 +439,13 @@ async function loadContent() {
         expenses = expense || [];
 
         if(!premium_user) {
-            downloadBtn.style.display = 'none';  
+            downloadBtn.style.display = 'none';
             reportSection.style.display = 'none';
             premium.style.display = 'block';
         }
         else {
-            downloadBtn.style.display = 'block'; 
-            reportSection.style.display = 'block'; 
+            downloadBtn.style.display = 'block';
+            reportSection.style.display = 'block';
             premium.style.display = 'none';
         }
 
@@ -453,11 +460,19 @@ async function loadContent() {
 window.addEventListener('DOMContentLoaded', async () => {
     await loadContent();
 
-    const userId = sessionStorage.getItem('user');
+    const token = sessionStorage.getItem('user');
+
+    if(!token) {
+        window.location.href = host;
+        return ;
+    }
+
     expenseTableBody.innerHTML = '';
 
     const allDownloadFilesResp = await axios.get(`${host}/file/data/download`, {
-        params: { userId }
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
     });
 
     totalDownloads = allDownloadFilesResp.data?.data || [];
@@ -480,9 +495,9 @@ form.addEventListener('submit',async (e) => {
         output.innerText = '';
         let resp = null;
 
-        const userId = sessionStorage.getItem('user');
+        const token = sessionStorage.getItem('user');
 
-        if(!userId) {
+        if(!token) {
             output.innerText = 'Please login first!';
             alert('Please login first!');
             window.location.href = host;
@@ -490,24 +505,33 @@ form.addEventListener('submit',async (e) => {
         }
 
         const newExpense = {
-            userId,
             expense: Number(expense.value),
             expense_disc: description.value.trim(),
-            category: category.value.trim()
+        category: category.value.trim()
         }
 
         if (id) {
 
             resp = await axios.put(
                 `${host}/expense/${id}`,
-                newExpense
+                newExpense,
+        {
+                    headers: {
+                    Authorization: `Bearer ${token}`
+            }
+        }
             );
 
         } else {
 
             resp = await axios.post(
                 `${host}/${end_point}`,
-                newExpense
+                newExpense,
+        {
+                    headers: {
+                    Authorization: `Bearer ${token}`
+            }
+        }
             );
         }
 
@@ -537,7 +561,7 @@ form.addEventListener('submit',async (e) => {
 
         setTimeout(() => {
             output.innerText = '';
-        }, 5000);   
+        }, 5000);
     }
 });
 
@@ -546,30 +570,37 @@ ul.addEventListener('click', async (event) => {
     try {
         if(event.target.classList.contains('edit-bookmark')) {
             let parentId = event.target.parentElement.querySelector('p').id;
+        const token = sessionStorage.getItem('user');
+
+        if(!token || !parentId) {
+        alert('Please Sign In then try...');
+        window.location.href = host;
+        return ;
+            }
 
             const isEdit = document.getElementsByClassName('edit-bookmark');
 
             const resp = await axios.get(`${host}/expense/${parentId}`, {
-                params: {
-                    userId: sessionStorage.getItem('user')
+                headers: {
+                    Authorization: `Bearer ${token}`
                 }
             });
-            
+
             for(let edit of isEdit) {
                 edit.disabled = true;
             }
 
-            const { 
-                category: categoree, 
-                expense: expens, 
-                expenseId, 
+            const {
+                category: categoree,
+                expense: expens,
+                expenseId,
                 expense_disc,
             } = resp.data.data;
 
             expense.value = expens;
             description.value = expense_disc;
             category.value = categoree;
-            
+
             id = expenseId;
 
             submit.textContent= 'Update';
@@ -579,10 +610,17 @@ ul.addEventListener('click', async (event) => {
 
         if(event.target.classList.contains('delete-bookmark')) {
             let parentId = event.target.parentElement.querySelector('p').id;
+            const token = sessionStorage.getItem('user');
+
+        if(!token || !parentId) {
+        alert('Please Sign In then try...');
+        window.location.href = host;
+        return ;
+            }
 
             await axios.delete(`${host}/expense/${parentId}`, {
-                params: {
-                    userId: sessionStorage.getItem('user')
+                headers: {
+                    Authorization: `Bearer ${token}`
                 }
             });
 

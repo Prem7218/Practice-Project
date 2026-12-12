@@ -1,5 +1,5 @@
 
-const host = 'http://localhost:5000'
+const host = window.location.origin;
 const pay = `${host}/payroute/pay`;
 const pay_status = `${host}/payroute/payment-status`;
 

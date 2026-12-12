@@ -1,34 +1,34 @@
 
 const fileReportService = require('../services/fileReportService');
 const { sendErrorResp } = require('../utils/response');
-const jwt = require('jsonwebtoken');
-
-function decode(token) {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    return decoded;
-}
 
 const allDownloadFiles = async (req, res) => {
-    const decoded = decode(req.query.userId);
-
-    if (!decoded.userId) {
-        return sendErrorResp(res, 400, 'User ID is required');
+    try {
+        return await fileReportService.getAllDownloadFiles(
+            res,
+            req.user.userId
+        );
+    } catch(error) {
+       return sendErrorResp(res, 500, 'Unable to fetch downlod history');
     }
-
-    return fileReportService.getAllDownloadFiles(res, decoded.userId);
 }
 
 const downloadExpense = async (req, res) => {
 
-    if (!req.user) {
-        return sendErrorResp(res, 401, 'User not authenticated');
-    }
+   try {
+       const expenses = await req.user.getExpenses();
+       const filename = `Expense-${req.user.userId}-${Date.now()}.json`;
 
-    const expenses = await req.user.getExpenses();
-    const filename = `Expense-${req.user.userId}-${Date.now()}.json`;
+       return await fileReportService.expenseDownload(
+	   res,
+           expenses,
+           filename,
+           req.user.userId
+       );
 
-    return fileReportService.expenseDownload(res, expenses, filename, req.user.userId);
+   } catch(error) {
+       return sendErrorResp(res, 500, 'Unable to downlod expense report');
+   }
 }
 
 module.exports = {
