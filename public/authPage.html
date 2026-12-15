@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account | Auth</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --surface: #ffffff;
+      --background: #eef2ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: Inter, Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, #eef2ff 0%, #faf5ff 100%);
+    }
+
+    .auth-card {
+      width: min(100%, 430px);
+      padding: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: 0 18px 45px rgba(79, 70, 229, 0.12);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 28px;
+      padding: 5px;
+      border-radius: 12px;
+      background: #f3f4f6;
+    }
+
+    .tab {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px;
+      font: inherit;
+      font-weight: 700;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .tab.active {
+      color: var(--primary);
+      background: white;
+      box-shadow: 0 2px 8px rgba(17, 24, 39, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .form { display: none; }
+    .form.active { display: block; }
+
+    .field { margin-bottom: 16px; }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      height: 46px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0 13px;
+      font: inherit;
+      outline: none;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .submit {
+      width: 100%;
+      height: 48px;
+      margin-top: 4px;
+      border: 0;
+      border-radius: 9px;
+      color: white;
+      background: var(--primary);
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .submit:hover { background: var(--primary-dark); }
+    .submit:active { transform: scale(0.99); }
+
+    @media (max-width: 480px) {
+      body { padding: 12px; }
+      .auth-card { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="auth-card">
+    <div class="tabs" role="tablist" aria-label="Authentication options">
+      <button class="tab active" id="signup-tab" type="button" role="tab" aria-selected="true" aria-controls="signup-form">Sign Up</button>
+      <button class="tab" id="login-tab" type="button" role="tab" aria-selected="false" aria-controls="login-form">Login</button>
+    </div>
+
+    <form class="form active" id="signup-form" role="tabpanel" aria-labelledby="signup-tab">
+      <h1>Create an account</h1>
+      <p class="subtitle">Enter your details to get started.</p>
+
+      <div class="field">
+        <label for="signup-name">Name</label>
+        <input id="signup-name" name="name" type="text" placeholder="Enter your name" autocomplete="name" required>
+      </div>
+
+      <div class="field">
+        <label for="signup-email">Email</label>
+        <input id="signup-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+      </div>
+
+      <div class="field">
+        <label for="signup-phone">Phone number</label>
+        <input id="signup-phone" name="phone" type="tel" placeholder="Enter your phone number" autocomplete="tel" required>
+      </div>
+
+      <div class="field">
+        <label for="signup-password">Password</label>
+        <input id="signup-password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" minlength="6" required>
+      </div>
+
+      <button class="submit" type="submit">Sign Up</button>
+    </form>
+
+    <form class="form" id="login-form" role="tabpanel" aria-labelledby="login-tab">
+      <h1>Welcome back</h1>
+      <p class="subtitle">Log in to continue to your account.</p>
+
+      <div class="field">
+        <label for="login-identity">Email or phone number</label>
+        <input id="login-identity" name="identity" type="text" placeholder="Email or phone number" autocomplete="username" required>
+      </div>
+
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+      </div>
+
+      <button class="submit" type="submit">Login</button>
+    </form>
+  </main>
+
+  <script>
+    const signupTab = document.getElementById('signup-tab');
+    const loginTab = document.getElementById('login-tab');
+    const signupForm = document.getElementById('signup-form');
+    const loginForm = document.getElementById('login-form');
+
+    function showForm(activeTab, inactiveTab, activeForm, inactiveForm) {
+      activeTab.classList.add('active');
+      activeTab.setAttribute('aria-selected', 'true');
+      inactiveTab.classList.remove('active');
+      inactiveTab.setAttribute('aria-selected', 'false');
+      activeForm.classList.add('active');
+      inactiveForm.classList.remove('active');
+    }
+
+    signupTab.addEventListener('click', () => {
+      showForm(signupTab, loginTab, signupForm, loginForm);
+    });
+
+    loginTab.addEventListener('click', () => {
+      showForm(loginTab, signupTab, loginForm, signupForm);
+    });
+
+    signupForm.addEventListener('submit', event => event.preventDefault());
+    loginForm.addEventListener('submit', event => event.preventDefault());
+  </script>
+</body>
+</html>
