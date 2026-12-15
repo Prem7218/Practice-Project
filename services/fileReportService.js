@@ -4,8 +4,8 @@ const { sendErrorResp, sendSuccessResp } = require('../utils/response');
 const AWS = require('aws-sdk');
 
 let s3bucket = new AWS.S3({
-    accessKeyId: process.env.IAM_USER,
-    secretAccessKey: process.env.IAM_KEY,
+    accessKeyId: process.env.AWS_IAM_USER,
+    secretAccessKey: process.env.AWS_IAM_KEY,
     region: process.env.AWS_REGION 
 });
 
@@ -33,7 +33,7 @@ const getAllDownloadFiles = async (res, userId) => {
 
 async function uploadToS3(data, filename) {
 
-    const BUCKET_NAME = process.env.BUCKET_NAME;
+    const BUCKET_NAME = process.env.AWS_BUCKET_NAME;
     
     const params = {
         Bucket: BUCKET_NAME,

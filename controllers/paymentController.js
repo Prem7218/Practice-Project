@@ -6,14 +6,6 @@ const {
 const { sendSuccessResp, sendErrorResp } = require('../utils/response');
 
 const path = require('path');
-const jwt = require('jsonwebtoken');
-
-function decode(token) {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    return decoded;
-}
-
 
 const loadPaymentPage = (req, res) => {
     return res.sendFile(path.join(__dirname, '..', 'views', 'cashfreePayment.html'));

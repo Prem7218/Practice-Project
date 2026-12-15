@@ -56,16 +56,16 @@ const startServer = async () => {
 
         console.log('Tables synchronized!');
 
-        const PORT = process.env.DB_PORT || 3306;
+        const PORT = process.env.PORT || 5000;
 
         app.listen(PORT, () => {
-            console.log(`Server Hosted: http://65.2.80.157:${PORT}`);
+            console.log(`Server Hosted: http://localhost:${PORT}`);
         });
 
         // https
         //     .createServer({ key: privateKey, cert: certificate }, app)
         //     .listen(PORT, () => {
-        //         console.log(`Server Hosted: https://65.2.80.157:${PORT}`);
+        //         console.log(`Server Hosted: http://localhost:${PORT}`);
         //     });
 
     } catch (error) {

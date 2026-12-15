@@ -30,7 +30,7 @@ const createOrder = async (
 
             customer_details: {
                 customer_id: customerID,
-                customer_phone: customerPhone
+                customer_phone: customerPhone 
             },
             order_meta: {
                 "return_url": `http://localhost:5000/payroute/payment-status/"${orderId}`,
@@ -42,6 +42,7 @@ const createOrder = async (
         const response = await cashfree.PGCreateOrder(request);
 
         await transactions.commit();
+
         return response.data;
 
     } catch(error) {

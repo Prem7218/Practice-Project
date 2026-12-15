@@ -8,7 +8,7 @@ const db = new Sequelize(
     process.env.DB_PASS,
     {
         host: process.env.DB_HOST,
-        port: Number(process.env.DB_PORT),
+        port: 3306,
         dialect: process.env.DIALECT,
         logging: false
     }

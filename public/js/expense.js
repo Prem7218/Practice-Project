@@ -8,15 +8,17 @@ const cashfree = Cashfree({
 });
 
 let debounceId = null;
-let requestId = 0;
-let premium_Id = false;
-let typingId;
+let resetId = null;
+let typingId = null;
 
-const pageSize = document.getElementById('pageSize');
+let premium_Id = false;
+let requestId = 0;
+
 let currentPage = 1;
 let expenses = [];
 let totalDownloads = [];
 
+const pageSize = document.getElementById('pageSize');
 const form = document.getElementById('form');
 const ul = document.getElementById('output');
 const usersList = document.getElementById('users');
@@ -39,6 +41,16 @@ const reportSection = document.getElementById('reportSection');
 const reportCount = document.getElementById('reportCount');
 
 const ai_category = document.getElementById('ai-suggest-category');
+
+function stopThink() {
+
+    clearTimeout(debounceId);
+    clearInterval(typingId);
+    clearTimeout(resetId);
+
+    requestId++;
+    ai_category.innerText = 'AI Response';
+}
 
 premium.addEventListener('click',async () => {
 
@@ -93,19 +105,18 @@ description.addEventListener('input', async (e) => {
 
     const ask = e.target.value.trim();
 
-    clearTimeout(debounceId);
-    clearInterval(typingId);
+    stopThink();
 
-    const currentRequest = ++requestId;
+    const currentRequest = requestId;
 
     if(!ask) {
-        ai_category.innerText = 'AI Response';
         return ;
     }
 
     let dots = 0;
 
     ai_category.innerText = 'thinking';
+
     typingId = setInterval(() => {
 
         dots = (dots + 1) % 4;
@@ -133,17 +144,23 @@ description.addEventListener('input', async (e) => {
             if(currentRequest !== requestId) return;
 
             clearInterval(typingId);
+
             ai_category.innerText = data.data?.answer || 'Other';
 
-            setTimeout(() => {
-                ai_category.innerText = 'AI Response';
+            resetId = setTimeout(() => {
+
+                if(currentRequest !== requestId) return;
+
+                stopThink();
+
             },10000);
 
         } catch(error) {
             if(currentRequest !== requestId) return;
-            clearInterval(typingId);
-            ai_category.innerText = 'AI Response';
+            
+            stopThink();
         }
+
     }, 1000);
 });
 
@@ -501,24 +518,29 @@ window.addEventListener('DOMContentLoaded', async () => {
 form.addEventListener('submit',async (e) => {
     e.preventDefault();
 
+    stopThink();
+
     try {
         submit.disabled = true;
         output.innerText = '';
+
         let resp = null;
 
         const token = sessionStorage.getItem('user');
 
         if(!token) {
+
             output.innerText = 'Please login first!';
             alert('Please login first!');
             window.location.href = host;
+
             return ;
         }
 
         const newExpense = {
             expense: Number(expense.value),
             expense_disc: description.value.trim(),
-        category: category.value.trim()
+            category: category.value.trim()
         }
 
         if (id) {
@@ -526,11 +548,11 @@ form.addEventListener('submit',async (e) => {
             resp = await axios.put(
                 `${host}/expense/${id}`,
                 newExpense,
-        {
+                {
                     headers: {
-                    Authorization: `Bearer ${token}`
-            }
-        }
+                        Authorization: `Bearer ${token}`
+                    }
+                }
             );
 
         } else {
@@ -538,11 +560,11 @@ form.addEventListener('submit',async (e) => {
             resp = await axios.post(
                 `${host}/${end_point}`,
                 newExpense,
-        {
+                {
                     headers: {
-                    Authorization: `Bearer ${token}`
-            }
-        }
+                        Authorization: `Bearer ${token}`
+                    }
+                }
             );
         }
 
@@ -551,6 +573,9 @@ form.addEventListener('submit',async (e) => {
         id = null;
 
         form.reset();
+
+        stopThink();
+
         submit.textContent = 'Add Expense';
 
     } catch(error) {
@@ -563,6 +588,7 @@ form.addEventListener('submit',async (e) => {
     finally {
         submit.disabled = false;
         submit.textContent= 'Add Expense';
+        isSubmitted = true;
 
         if (!id) {
             currentPage = 1;
