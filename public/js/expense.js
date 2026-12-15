@@ -198,11 +198,21 @@ function updateReportVisibility() {
         `${totalReports} ${totalReports === 1 ? 'Report' : 'Reports'}`;
 }
 
-downloadBtn.addEventListener("click",async () => {
+downloadBtn.addEventListener("click", async () => {
+
+    const token = sessionStorage.getItem('user');
+
     try {
+        console.log('token: ', token);
+
+        if (!token) {
+           window.location.href = host;
+           return;
+        }
+
         const resp = await axios.get(`${host}/file/download`, {
             headers: {
-                Authorization: `Bearer ${sessionStorage.getItem('user')}`
+                Authorization: `Bearer ${token}`
             }
         });
 
@@ -214,6 +224,7 @@ downloadBtn.addEventListener("click",async () => {
 
     } catch(error) {
         console.log('Download Error: ', error);
+        console.log('token: ', token);
     }
 });
 
