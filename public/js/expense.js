@@ -36,11 +36,14 @@ const downloadBtn = document.getElementById("downloadReport");
 const premium = document.getElementById('premium');
 
 const expenseTableBody = document.getElementById("expenseTableBody");
-const expenseTable = document.getElementById('expenseTable');
 const reportSection = document.getElementById('reportSection');
 const reportCount = document.getElementById('reportCount');
 
 const ai_category = document.getElementById('ai-suggest-category');
+
+expenseTableBody.addEventListener('click', async (e) => {
+    console.log(e);
+});
 
 function stopThink() {
 
@@ -605,12 +608,12 @@ ul.addEventListener('click', async (event) => {
     try {
         if(event.target.classList.contains('edit-bookmark')) {
             let parentId = event.target.parentElement.querySelector('p').id;
-        const token = sessionStorage.getItem('user');
+            const token = sessionStorage.getItem('user');
 
-        if(!token || !parentId) {
-        alert('Please Sign In then try...');
-        window.location.href = host;
-        return ;
+            if(!token || !parentId) {
+                alert('Please Sign In then try...');
+                window.location.href = host;
+                return ;
             }
 
             const isEdit = document.getElementsByClassName('edit-bookmark');
@@ -647,10 +650,10 @@ ul.addEventListener('click', async (event) => {
             let parentId = event.target.parentElement.querySelector('p').id;
             const token = sessionStorage.getItem('user');
 
-        if(!token || !parentId) {
-        alert('Please Sign In then try...');
-        window.location.href = host;
-        return ;
+            if(!token || !parentId) {
+                alert('Please Sign In then try...');
+                window.location.href = host;
+                return ;
             }
 
             await axios.delete(`${host}/expense/${parentId}`, {
