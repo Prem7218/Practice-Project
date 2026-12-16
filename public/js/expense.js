@@ -241,7 +241,7 @@ downloadBtn.addEventListener("click", async () => {
     try {
 
         if (!token) {
-           window.location.href = host;
+           window.location.href = '/';
            return;
         }
 

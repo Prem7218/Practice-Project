@@ -38,7 +38,7 @@ async function loadReport(filename) {
         reportBadge.textContent = 'Loading';
         statusMessage.textContent = 'Loading expense report...';
 
-        const token = sessionStorage.getItem('token');
+        const token = sessionStorage.getItem('user');
 
         if(!token) {
 
