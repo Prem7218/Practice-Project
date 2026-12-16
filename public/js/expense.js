@@ -43,13 +43,14 @@ const ai_category = document.getElementById('ai-suggest-category');
 
 expenseTableBody.addEventListener('click', async (e) => {
 
-    const row = e.target.closest('tr');
-    
-    if (!row) return;
+    const link = e.target.closest('.report-link');
 
-    const filename = row.cells[0].textContent.trim();
+    if(!link) return;
 
-    console.log(filename);
+    const filename = link.id;
+
+    window.location.href =
+        `/expense-report.html?filename=${encodeURIComponent(filename)}`;
 
 });
 
@@ -187,15 +188,23 @@ function createRow(filename, fileURL, date) {
 
     const tr = document.createElement('tr');
 
-    const link = document.createElement('a');
-    link.href = fileURL;
-    link.target = '_blank';
+    const link = document.createElement('p');
+
+    link.id = filename;
+    link.className = 'report-link';
+    link.dataset.fileurl = fileURL;
     link.textContent = fileURL;
 
+    link.tabIndex = 0;
+    link.setAttribute('role', 'button');
+    link.title = 'Click to view expense report';
+
     for(let i = 0; i < 3; i++) {
+
         const td = document.createElement('td');
 
         switch(i) {
+
             case 0:
                 td.textContent = filename;
                 break;
@@ -500,7 +509,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     const token = sessionStorage.getItem('user');
 
     if(!token) {
-        window.location.href = host;
+        window.location.href = '/';
         return ;
     }
 
@@ -541,7 +550,7 @@ form.addEventListener('submit',async (e) => {
 
             output.innerText = 'Please login first!';
             alert('Please login first!');
-            window.location.href = host;
+            window.location.href = '/';
 
             return ;
         }
@@ -620,7 +629,7 @@ ul.addEventListener('click', async (event) => {
 
             if(!token || !parentId) {
                 alert('Please Sign In then try...');
-                window.location.href = host;
+                window.location.href = '/';
                 return ;
             }
 
@@ -660,7 +669,7 @@ ul.addEventListener('click', async (event) => {
 
             if(!token || !parentId) {
                 alert('Please Sign In then try...');
-                window.location.href = host;
+                window.location.href = '/';
                 return ;
             }
 

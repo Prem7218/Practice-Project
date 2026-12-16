@@ -21,6 +21,53 @@
             font-family: Arial, sans-serif;
         }
 
+        .report-link {
+            display: inline-block;
+            margin: 0;
+            padding: 8px 12px;
+
+            color: #2563eb;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 6px;
+
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.5;
+
+            cursor: pointer;
+            overflow-wrap: anywhere;
+            user-select: none;
+
+            transition: all 0.2s ease;
+        }
+
+        /* Hover Effect */
+        .report-link:hover {
+            color: #1d4ed8;
+            background: #dbeafe;
+            border-color: #93c5fd;
+
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.15);
+        }
+
+        /* Click Effect */
+        .report-link:active {
+            color: #ffffff;
+            background: #2563eb;
+            border-color: #2563eb;
+
+            transform: scale(0.97);
+            box-shadow: none;
+        }
+
+        /* Keyboard Focus */
+        .report-link:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 3px;
+        }
+
         .expense-card {
             width: min(100%, 480px);
             padding: 32px;

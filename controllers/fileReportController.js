@@ -1,6 +1,11 @@
 
 const fileReportService = require('../services/fileReportService');
 const { sendErrorResp } = require('../utils/response');
+const path = require('path');
+
+const expenseReport = async (req, res) => {
+    return res.sendFile(path.join(__dirname, '..', 'views', 'expenseReportView.html'));
+}
 
 const allDownloadFiles = async (req, res) => {
     try {
@@ -14,7 +19,7 @@ const allDownloadFiles = async (req, res) => {
 }
 
 const getFile = async (req, res) => {
-    const filename = req.body.filename;
+    const { filename } = req.params;
 
     try {
         return fileReportService.getFileData(filename);
@@ -45,5 +50,6 @@ const downloadExpense = async (req, res) => {
 module.exports = {
     allDownloadFiles,
     downloadExpense,
-    getFile
+    getFile,
+    expenseReport
 }
