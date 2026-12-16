@@ -40,7 +40,7 @@ async function uploadToS3(data, filename) {
         Key: filename,
         Body: data,
         ACL: 'public-read',
-        ContentType: 'application/json'
+        ContentType: 'application/text'
     };
 
     try {
