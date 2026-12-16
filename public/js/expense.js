@@ -49,11 +49,8 @@ expenseTableBody.addEventListener('click', async (e) => {
 
     const filename = link.id;
 
-    await axios.get(`file/expense-report.html/filename=${encodeURIComponent(filename)}`, {
-        headers: {
-            Authorization: `Bearer ${sessionStorage.getItem('user')}`
-        }
-    });
+    window.location.href =
+        `/file/expense-report.html?filename=${encodeURIComponent(filename)}`;
 });
 
 function stopThink() {
