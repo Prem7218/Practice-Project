@@ -70,6 +70,9 @@ async function loadReport(filename) {
             );
         }
 
+        console.log('Responce: ', response);
+        console.log('Result: ',result);
+
         renderReport(result.data);
 
         reportBadge.textContent = 'Archived';
