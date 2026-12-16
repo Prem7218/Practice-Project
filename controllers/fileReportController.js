@@ -13,6 +13,17 @@ const allDownloadFiles = async (req, res) => {
     }
 }
 
+const getFile = async (req, res) => {
+    const filename = req.body.filename;
+
+    try {
+        return fileReportService.getFileData(filename);
+    } 
+    catch(error) {
+        return sendErrorResp(res, 500, 'Somthing wrong: filename or other');
+    }
+} 
+
 const downloadExpense = async (req, res) => {
 
    try {
@@ -33,5 +44,6 @@ const downloadExpense = async (req, res) => {
 
 module.exports = {
     allDownloadFiles,
-    downloadExpense
+    downloadExpense,
+    getFile
 }

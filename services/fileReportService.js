@@ -31,6 +31,20 @@ const getAllDownloadFiles = async (res, userId) => {
     }
 }
 
+async function getFileData(filename) {
+
+    const params = {
+        Bucket: AWS_BUCKET_NAME,
+        Key: filename
+    };
+
+    const resp = await s3bucket.getObject(params).promise();
+    const fileContent = resp.Body.toString('utf-8');
+    const data = JSON.parse(fileContent);
+
+    return data;
+}
+
 async function uploadToS3(data, filename) {
 
     const BUCKET_NAME = process.env.AWS_BUCKET_NAME;
@@ -40,7 +54,7 @@ async function uploadToS3(data, filename) {
         Key: filename,
         Body: data,
         ACL: 'public-read',
-        ContentType: 'application/text'
+        ContentType: 'application/json'
     };
 
     try {
@@ -48,7 +62,7 @@ async function uploadToS3(data, filename) {
         .upload(params)
         .promise();
 
-        return s3Response;
+        return s3Response.Location;
 
     } catch(error) {
         console.log('S3 Upload Error: ', error);
@@ -71,13 +85,11 @@ const expenseDownload = async (res, expenses, filename, userId) => {
             2
         );
 
-        const s3Response = await uploadToS3(
+        const fileURL = await uploadToS3(
             stringifiedExpenses, 
             filename,
             userId
         );
-
-        const fileURL = s3Response.Location;
 
         // Save the file URL in the database
         await DownloadFileURL.create({
@@ -86,7 +98,7 @@ const expenseDownload = async (res, expenses, filename, userId) => {
             fileURL
         });
 
-        return sendSuccessResp(res, 200, 'URL', { filename, fileURL, date: new Date(), s3Response });
+        return sendSuccessResp(res, 200, 'URL', { filename, fileURL, date: new Date() });
 
     } catch(error) {
         console.log(error);
@@ -96,5 +108,6 @@ const expenseDownload = async (res, expenses, filename, userId) => {
 
 module.exports = {
     getAllDownloadFiles,
-    expenseDownload
+    expenseDownload,
+    getFileData
 }
