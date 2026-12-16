@@ -22,18 +22,18 @@ const getFile = async (req, res) => {
     const { filename } = req.params;
 
     try {
-        const data = fileReportService.getFileData(filename);
+        const data = await fileReportService.getFileData(filename);
 
         return res.status(200).json({
             status: true,
             message: 'Expense report retrieved successfully',
-            data: data
+            data
         });
     } 
     catch(error) {
         return sendErrorResp(res, 500, 'Somthing wrong: filename or other');
     }
-} 
+}
 
 const downloadExpense = async (req, res) => {
 
