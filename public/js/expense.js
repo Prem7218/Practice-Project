@@ -188,6 +188,7 @@ function createRow(filename, fileURL, date) {
     const tr = document.createElement('tr');
 
     const link = document.createElement('p');
+    link.class = 'welcome';
     link.href = fileURL;
     link.textContent = fileURL;
 
