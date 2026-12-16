@@ -220,7 +220,6 @@ downloadBtn.addEventListener("click", async () => {
     const token = sessionStorage.getItem('user');
 
     try {
-        console.log('token: ', token);
 
         if (!token) {
            window.location.href = host;
@@ -241,7 +240,6 @@ downloadBtn.addEventListener("click", async () => {
 
     } catch(error) {
         console.log('Download Error: ', error);
-        console.log('token: ', token);
     }
 });
 
