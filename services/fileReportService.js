@@ -48,9 +48,7 @@ async function uploadToS3(data, filename) {
         .upload(params)
         .promise();
 
-        console.log(s3Response);
-
-        return s3Response.Location;
+        return s3Response;
 
     } catch(error) {
         console.log('S3 Upload Error: ', error);
@@ -73,11 +71,13 @@ const expenseDownload = async (res, expenses, filename, userId) => {
             2
         );
 
-        const fileURL = await uploadToS3(
+        const s3Response = await uploadToS3(
             stringifiedExpenses, 
             filename,
             userId
         );
+
+        const fileURL = s3Response.Location;
 
         // Save the file URL in the database
         await DownloadFileURL.create({
@@ -86,7 +86,7 @@ const expenseDownload = async (res, expenses, filename, userId) => {
             fileURL
         });
 
-        return sendSuccessResp(res, 200, 'URL', { filename, fileURL, date: new Date() });
+        return sendSuccessResp(res, 200, 'URL', { filename, fileURL, date: new Date(), s3Response });
 
     } catch(error) {
         console.log(error);
