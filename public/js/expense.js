@@ -42,7 +42,15 @@ const reportCount = document.getElementById('reportCount');
 const ai_category = document.getElementById('ai-suggest-category');
 
 expenseTableBody.addEventListener('click', async (e) => {
-    console.log(e);
+
+    const row = e.target.closest('tr');
+    
+    if (!row) return;
+
+    const filename = row.cells[0].textContent.trim();
+
+    console.log(filename);
+
 });
 
 function stopThink() {
