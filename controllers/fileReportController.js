@@ -19,21 +19,43 @@ const allDownloadFiles = async (req, res) => {
 }
 
 const getFile = async (req, res) => {
+
     const { filename } = req.params;
 
     try {
+
+        console.log('Requested filename:', filename);
+
+        // Keep your authenticated ownership check here.
+
         const data = await fileReportService.getFileData(filename);
+
+        console.log('Is Array:', Array.isArray(data));
+        console.log('Data Type:', typeof data);
 
         return res.status(200).json({
             status: true,
             message: 'Expense report retrieved successfully',
-            data
+            data: data
         });
-    } 
-    catch(error) {
-        return sendErrorResp(res, 500, 'Somthing wrong: filename or other');
+
+    } catch(error) {
+
+        console.error('===== GET FILE ERROR =====');
+
+        console.error('Name:', error.name);
+        console.error('Message:', error.message);
+        console.error('Code:', error.code);
+        console.error('Stack:', error.stack);
+
+        return res.status(500).json({
+            status: false,
+            message: 'Unable to retrieve expense report'
+        });
+
     }
-}
+
+};
 
 const downloadExpense = async (req, res) => {
 

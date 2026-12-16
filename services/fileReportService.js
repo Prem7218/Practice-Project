@@ -33,16 +33,31 @@ const getAllDownloadFiles = async (res, userId) => {
 
 async function getFileData(filename) {
 
+    console.log('Step 1: getFileData called');
+
     const params = {
         Bucket: AWS_BUCKET_NAME,
         Key: filename
     };
 
+    console.log('Step 2: S3 Parameters:', params);
+
     const resp = await s3bucket.getObject(params).promise();
+
+    console.log('Step 3: S3 file retrieved successfully');
+
     const fileContent = resp.Body.toString('utf-8');
+
+    console.log('Step 4: File converted to string');
+    console.log('File size:', resp.Body.length);
+
     const data = JSON.parse(fileContent);
 
+    console.log('Step 5: JSON parsed successfully');
+    console.log('Is Array:', Array.isArray(data));
+
     return data;
+
 }
 
 async function uploadToS3(data, filename) {
