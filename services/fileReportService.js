@@ -36,7 +36,7 @@ async function getFileData(filename) {
     console.log('Step 1: getFileData called');
 
     const params = {
-        Bucket: AWS_BUCKET_NAME,
+        Bucket: process.env.AWS_BUCKET_NAME,
         Key: filename
     };
 
