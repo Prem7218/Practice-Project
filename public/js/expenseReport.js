@@ -28,27 +28,68 @@ const categoryColors = {
 
 };
 
-const file = new URLSearchParams(window.location.search);
-const token = sessionStorage.getItem('token');
-
-if(!token) {
-    alert('Please Sign In then try...');
-    window.location.href = '/';
-    return ;
-}
-
-const response = await axios.get(
-    `/file/report/${encodeURIComponent(file.get('filename'))}`,
-    {
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
-    }
-);
-
-let expenses = response.data.data;
-
+let expenses = [];
 let filteredExpenses = [];
+
+async function loadReport(filename) {
+
+    try {
+
+        reportBadge.textContent = 'Loading';
+        statusMessage.textContent = 'Loading expense report...';
+
+        const token = sessionStorage.getItem('token');
+
+        if(!token) {
+
+            alert('Please Sign In then try...');
+
+            window.location.href = '/';
+
+            return;
+        }
+
+        if(!filename) {
+            throw new Error('Filename not found');
+        }
+
+        const response = await axios.get(
+            `/file/report/${encodeURIComponent(filename)}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+        const result = response.data;
+
+        if(!result.status) {
+            throw new Error(
+                result.message || 'Unable to retrieve report'
+            );
+        }
+
+        renderReport(result.data);
+
+        reportBadge.textContent = 'Archived';
+
+        statusMessage.textContent = '';
+
+    } catch(error) {
+
+        console.error(error);
+
+        renderReport([]);
+
+        reportBadge.textContent = 'Failed';
+
+        statusMessage.textContent =
+            error.response?.data?.message ||
+            error.message ||
+            'Unable to retrieve expense report';
+    }
+}
 
 /* Format Indian Currency */
 
@@ -427,83 +468,13 @@ function renderReport(data) {
 
 }
 
-
-/* Retrieve Actual Expense Report From Backend */
-
-async function loadReport(filename) {
-
-    try {
-
-        reportBadge.textContent = 'Loading';
-
-        renderReport([]);
-
-        statusMessage.textContent = 'Loading expense report...';
-
-        const token = localStorage.getItem('token');
-
-        if(!token) {
-
-            throw new Error('Please sign in first');
-
-        }
-
-        const response = await fetch(
-
-            `/file/report/${encodeURIComponent(filename)}`,
-
-            {
-                method: 'GET',
-
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
-
-        );
-
-        if(!response.ok) {
-
-            throw new Error('Unable to retrieve expense report');
-
-        }
-
-        const result = await response.json();
-
-        if(!result.status) {
-
-            throw new Error(
-                result.message || 'Unable to load report'
-            );
-
-        }
-
-        renderReport(result.data);
-
-        reportBadge.textContent = 'Archived';
-
-        statusMessage.textContent = '';
-
-    } catch(error) {
-
-        console.error(error);
-
-        renderReport([]);
-
-        reportBadge.textContent = 'Failed';
-
-        statusMessage.textContent = error.message;
-
-    }
-
-}
-
-
 /* Initialize Page */
 
 const params = new URLSearchParams(window.location.search);
 
 const filename = params.get('filename');
+
+renderReport([]);
 
 if(filename) {
 
@@ -511,6 +482,8 @@ if(filename) {
 
 } else {
 
-    renderReport(expenses);
+    reportBadge.textContent = 'Failed';
+
+    statusMessage.textContent = 'Filename not found';
 
 }
