@@ -33,7 +33,7 @@ const downloadExpense = async (req, res) => {
 
    try {
        const expenses = await req.user.getExpenses();
-       const filename = `Expense-${req.user.userId}-${Date.now()}.txt`;
+       const filename = `Expense-${req.user.userId}-${Date.now()}.json`;
 
        return await fileReportService.expenseDownload(
 	   res,
