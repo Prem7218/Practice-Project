@@ -50,7 +50,7 @@ expenseTableBody.addEventListener('click', async (e) => {
     const filename = link.id;
 
     window.location.href =
-        `/expense-report.html?filename=${encodeURIComponent(filename)}`;
+        `file/expense-report.html?filename=${encodeURIComponent(filename)}`;
 
 });
 
