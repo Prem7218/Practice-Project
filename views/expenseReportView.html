@@ -1,497 +1,600 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Expense Report</title>
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-        body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background: #f8fafc;
-            color: #1e293b;
-            padding: 25px 15px;
-        }
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #f8fafc;
+        color: #1e293b;
+        padding: 25px 15px;
+      }
 
-        .report-container {
-            max-width: 850px;
-            margin: auto;
-            padding: 24px;
-            background: #ffffff;
-            border: 1px solid #e5e7eb;
-            border-radius: 16px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-        }
+      .floating-print-button {
+            position: fixed;
 
-        /* Report Header */
+            bottom: 25px;
+            right: 25px;
 
-        .report-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding-bottom: 24px;
-            border-bottom: 1px solid #e5e7eb;
-        }
+            width: 60px;
+            height: 60px;
 
-        .report-icon {
+            border: none;
+            border-radius: 50%;
+
+            background: #2563eb;
+            color: #ffffff;
+
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 46px;
-            height: 46px;
-            background: #2563eb;
-            color: white;
-            border-radius: 12px;
-        }
 
-        .header-content {
-            flex: 1;
-        }
-
-        .header-content h1 {
-            font-size: 20px;
-            font-weight: 600;
-            margin-bottom: 5px;
-        }
-
-        .header-content p {
-            font-size: 13px;
-            color: #64748b;
-        }
-
-        .report-badge {
-            background: #f1f5f9;
-            color: #475569;
-            padding: 5px 10px;
-            border-radius: 6px;
-            font-size: 12px;
-        }
-
-        /* Summary Cards */
-
-        .summary-container {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
-            margin-top: 24px;
-        }
-
-        .summary-card {
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 18px;
-            transition: 0.2s ease;
-        }
-
-        .summary-card:hover {
-            border-color: #93c5fd;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.06);
-        }
-
-        .summary-card p {
-            font-size: 13px;
-            color: #64748b;
-        }
-
-        .summary-card h2 {
-            font-size: 27px;
-            font-weight: 600;
-            margin: 12px 0;
-            color: #0f172a;
-        }
-
-        /* Section Heading */
-
-        .section-title {
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: 20px;
-        }
-
-        /* Expense Breakdown */
-
-        .breakdown-section {
-            margin-top: 26px;
-            padding-bottom: 25px;
-            border-bottom: 1px solid #e5e7eb;
-        }
-
-        .category-item {
-            margin-bottom: 18px;
-        }
-
-        .category-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .category-info {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 13px;
-            margin-bottom: 8px;
-        }
-
-        .category-amount {
-            font-weight: 500;
-        }
-
-        .progress-track {
-            height: 8px;
-            width: 100%;
-            background: #f1f5f9;
-            border-radius: 20px;
-            overflow: hidden;
-        }
-
-        .progress-bar {
-            height: 100%;
-            border-radius: 20px;
-            transition: width 0.5s ease;
-        }
-
-        /* Transaction History */
-
-        .transaction-section {
-            margin-top: 26px;
-        }
-
-        .filter-container {
-            margin-bottom: 20px;
-        }
-
-        #categoryFilter {
-            width: 100%;
-            padding: 12px 15px;
-            border: 1px solid #e2e8f0;
-            border-radius: 25px;
-            background: white;
-            color: #334155;
-            font-size: 13px;
             cursor: pointer;
-            outline: none;
-            transition: 0.2s ease;
+            z-index: 9999;
+
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+
+            transition:
+                transform 0.25s ease,
+                background 0.25s ease,
+                box-shadow 0.25s ease;
         }
 
-        #categoryFilter:hover {
-            border-color: #94a3b8;
+        .floating-print-button:hover {
+            background: #1d4ed8;
+
+            transform: translateY(-4px);
+
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.45);
         }
 
-        #categoryFilter:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px #dbeafe;
+        .floating-print-button:active {
+            transform: scale(0.90);
         }
 
-        /* Expense Table */
-
-        .table-container {
-            width: 100%;
-            overflow-x: auto;
+        .floating-print-button:focus-visible {
+            outline: 3px solid #93c5fd;
+            outline-offset: 4px;
         }
 
-        .expense-table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 480px;
-        }
-
-        .expense-table th {
-            padding: 12px 10px;
-            text-align: left;
-            font-size: 12px;
-            font-weight: 500;
-            color: #64748b;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        .expense-table td {
-            padding: 14px 10px;
-            font-size: 13px;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .expense-table th:first-child,
-        .expense-table td:first-child {
-            padding-left: 0;
-        }
-
-        .expense-table th:last-child,
-        .expense-table td:last-child {
-            text-align: right;
-            padding-right: 0;
-        }
-
-        .expense-table tbody tr {
-            transition: background 0.2s ease;
-        }
-
-        .expense-table tbody tr:hover {
-            background: #eff6ff;
-        }
-
-        .expense-table tfoot td {
-            font-weight: 600;
-            padding-top: 16px;
-            border-bottom: none;
-        }
-
-        .empty-message {
-            text-align: center !important;
-            color: #64748b;
-            padding: 25px !important;
-        }
-
-        .transaction-count {
-            font-size: 13px;
-            color: #64748b;
-            margin-top: 22px;
-        }
-
-        /* Footer */
-
-        .report-footer {
-            margin-top: 26px;
-            padding-top: 22px;
-            border-top: 1px solid #e5e7eb;
-        }
-
-        .copy-button {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-            padding: 12px;
-            background: white;
-            border: 1px solid #d1d5db;
-            border-radius: 25px;
-            color: #1e293b;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .copy-button:hover {
-            background: #eff6ff;
-            border-color: #2563eb;
-            color: #2563eb;
-        }
-
-        .copy-button:active {
-            transform: scale(0.98);
-            background: #2563eb;
-            color: white;
-        }
-
-        .copy-button:disabled {
+        .floating-print-button:disabled {
             opacity: 0.5;
             cursor: not-allowed;
-        }
-
-        #statusMessage {
-            font-size: 13px;
-            color: #64748b;
-            text-align: center;
-            margin-top: 12px;
         }
 
         /* Mobile Responsive */
 
         @media (max-width: 600px) {
-            body {
-                padding: 10px;
+
+            .floating-print-button {
+                width: 52px;
+                height: 52px;
+
+                bottom: 18px;
+                right: 18px;
             }
 
-            .report-container {
-                padding: 16px;
-            }
-
-            .summary-container {
-                gap: 10px;
-            }
-
-            .summary-card {
-                padding: 12px;
-            }
-
-            .summary-card h2 {
-                font-size: 22px;
-            }
-
-            .header-content h1 {
-                font-size: 17px;
-            }
-
-            .summary-card p {
-                font-size: 11px;
-            }
         }
+
+        /* Hide button while printing */
+
+        @media print {
+
+            .floating-print-button {
+                display: none !important;
+            }
+
+        }
+
+      .report-container {
+        max-width: 850px;
+        margin: auto;
+        padding: 24px;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      }
+
+      /* Report Header */
+
+      .report-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .report-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        background: #2563eb;
+        color: white;
+        border-radius: 12px;
+      }
+
+      .header-content {
+        flex: 1;
+      }
+
+      .header-content h1 {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 5px;
+      }
+
+      .header-content p {
+        font-size: 13px;
+        color: #64748b;
+      }
+
+      .report-badge {
+        background: #f1f5f9;
+        color: #475569;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+      }
+
+      /* Summary Cards */
+
+      .summary-container {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        margin-top: 24px;
+      }
+
+      .summary-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 18px;
+        transition: 0.2s ease;
+      }
+
+      .summary-card:hover {
+        border-color: #93c5fd;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.06);
+      }
+
+      .summary-card p {
+        font-size: 13px;
+        color: #64748b;
+      }
+
+      .summary-card h2 {
+        font-size: 27px;
+        font-weight: 600;
+        margin: 12px 0;
+        color: #0f172a;
+      }
+
+      /* Section Heading */
+
+      .section-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 20px;
+      }
+
+      /* Expense Breakdown */
+
+      .breakdown-section {
+        margin-top: 26px;
+        padding-bottom: 25px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .category-item {
+        margin-bottom: 18px;
+      }
+
+      .category-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .category-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        margin-bottom: 8px;
+      }
+
+      .category-amount {
+        font-weight: 500;
+      }
+
+      .progress-track {
+        height: 8px;
+        width: 100%;
+        background: #f1f5f9;
+        border-radius: 20px;
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        height: 100%;
+        border-radius: 20px;
+        transition: width 0.5s ease;
+      }
+
+      /* Transaction History */
+
+      .transaction-section {
+        margin-top: 26px;
+      }
+
+      .filter-container {
+        margin-bottom: 20px;
+      }
+
+      #categoryFilter {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #e2e8f0;
+        border-radius: 25px;
+        background: white;
+        color: #334155;
+        font-size: 13px;
+        cursor: pointer;
+        outline: none;
+        transition: 0.2s ease;
+      }
+
+      #categoryFilter:hover {
+        border-color: #94a3b8;
+      }
+
+      #categoryFilter:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px #dbeafe;
+      }
+
+      /* Expense Table */
+
+      .table-container {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      .expense-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 480px;
+      }
+
+      .expense-table th {
+        padding: 12px 10px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 500;
+        color: #64748b;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .expense-table td {
+        padding: 14px 10px;
+        font-size: 13px;
+        border-bottom: 1px solid #f1f5f9;
+      }
+
+      .expense-table th:first-child,
+      .expense-table td:first-child {
+        padding-left: 0;
+      }
+
+      .expense-table th:last-child,
+      .expense-table td:last-child {
+        text-align: right;
+        padding-right: 0;
+      }
+
+      .expense-table tbody tr {
+        transition: background 0.2s ease;
+      }
+
+      .expense-table tbody tr:hover {
+        background: #eff6ff;
+      }
+
+      .expense-table tfoot td {
+        font-weight: 600;
+        padding-top: 16px;
+        border-bottom: none;
+      }
+
+      .empty-message {
+        text-align: center !important;
+        color: #64748b;
+        padding: 25px !important;
+      }
+
+      .transaction-count {
+        font-size: 13px;
+        color: #64748b;
+        margin-top: 22px;
+      }
+
+      /* Footer */
+
+      .report-footer {
+        margin-top: 26px;
+        padding-top: 22px;
+        border-top: 1px solid #e5e7eb;
+      }
+
+      .copy-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 12px;
+        background: white;
+        border: 1px solid #d1d5db;
+        border-radius: 25px;
+        color: #1e293b;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .copy-button:hover {
+        background: #eff6ff;
+        border-color: #2563eb;
+        color: #2563eb;
+      }
+
+      .copy-button:active {
+        transform: scale(0.98);
+        background: #2563eb;
+        color: white;
+      }
+
+      .copy-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      #statusMessage {
+        font-size: 13px;
+        color: #64748b;
+        text-align: center;
+        margin-top: 12px;
+      }
+
+      @media print {
+        body {
+          padding: 0;
+          background: white;
+        }
+
+        .report-container {
+          max-width: none;
+          padding: 0;
+          border: 0;
+          border-radius: 0;
+          box-shadow: none;
+        }
+
+        .report-footer,
+        .filter-container {
+          display: none;
+        }
+
+        .expense-table {
+          min-width: 0;
+        }
+      }
+
+      /* Mobile Responsive */
+
+      @media (max-width: 600px) {
+        body {
+          padding: 10px;
+        }
+
+        .report-container {
+          padding: 16px;
+        }
+
+        .summary-container {
+          gap: 10px;
+        }
+
+        .summary-card {
+          padding: 12px;
+        }
+
+        .summary-card h2 {
+          font-size: 22px;
+        }
+
+        .header-content h1 {
+          font-size: 17px;
+        }
+
+        .summary-card p {
+          font-size: 11px;
+        }
+      }
     </style>
-</head>
+  </head>
 
-<body>
-
+  <body>
     <main class="report-container">
+      <!-- Report Header -->
 
-        <!-- Report Header -->
+      <header class="report-header">
+        <div class="report-icon">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+            />
+            <path d="M14 2v6h6" />
+            <path d="M8 17v-4" />
+            <path d="M12 17v-6" />
+            <path d="M16 17v-3" />
+          </svg>
+        </div>
 
-        <header class="report-header">
+        <div class="header-content">
+          <h1>Expense Report</h1>
+          <p>Expense Tracker · Archived report</p>
+        </div>
 
-            <div class="report-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24"
-                     fill="none" stroke="currentColor"
-                     stroke-width="1.8"
-                     stroke-linecap="round"
-                     stroke-linejoin="round">
+        <span class="report-badge" id="reportBadge"> Sample </span>
+      </header>
 
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                    <path d="M14 2v6h6"/>
-                    <path d="M8 17v-4"/>
-                    <path d="M12 17v-6"/>
-                    <path d="M16 17v-3"/>
+      <!-- Summary Cards -->
 
-                </svg>
-            </div>
+      <section class="summary-container">
+        <div class="summary-card">
+          <p>Total expenditure</p>
 
-            <div class="header-content">
-                <h1>Expense Report</h1>
-                <p>Expense Tracker · Archived report</p>
-            </div>
+          <h2 id="totalExpense">₹0</h2>
 
-            <span class="report-badge" id="reportBadge">
-                Sample
-            </span>
+          <p>All recorded expenses</p>
+        </div>
 
-        </header>
+        <div class="summary-card">
+          <p>Total transactions</p>
 
-        <!-- Summary Cards -->
+          <h2 id="totalTransactions">0</h2>
 
-        <section class="summary-container">
+          <p id="totalCategories">0 expense categories</p>
+        </div>
+      </section>
 
-            <div class="summary-card">
-                <p>Total expenditure</p>
+      <!-- Expense Breakdown -->
 
-                <h2 id="totalExpense">₹0</h2>
+      <section class="breakdown-section">
+        <h2 class="section-title">Expense breakdown</h2>
 
-                <p>All recorded expenses</p>
-            </div>
+        <div id="expenseBreakdown"></div>
+      </section>
 
-            <div class="summary-card">
-                <p>Total transactions</p>
+      <!-- Transaction History -->
 
-                <h2 id="totalTransactions">0</h2>
+      <section class="transaction-section">
+        <h2 class="section-title">Transaction history</h2>
 
-                <p id="totalCategories">
-                    0 expense categories
-                </p>
-            </div>
+        <div class="filter-container">
+          <select id="categoryFilter" aria-label="Filter by expense category">
+            <option value="All">All</option>
+          </select>
+        </div>
 
-        </section>
+        <div class="table-container">
+          <table class="expense-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
 
-        <!-- Expense Breakdown -->
+            <tbody id="expenseTableBody"></tbody>
 
-        <section class="breakdown-section">
+            <tfoot>
+              <tr>
+                <td colspan="3">Total</td>
+                <td id="filteredTotal">₹0</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
 
-            <h2 class="section-title">
-                Expense breakdown
-            </h2>
+        <p class="transaction-count" id="transactionCount">
+          Showing 0 of 0 transactions
+        </p>
+      </section>
 
-            <div id="expenseBreakdown"></div>
+      <!-- Report Footer -->
 
-        </section>
+      <footer class="report-footer">
+        <button class="copy-button" id="copyReport">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="8" y="8" width="13" height="13" rx="2" />
 
-        <!-- Transaction History -->
-
-        <section class="transaction-section">
-
-            <h2 class="section-title">
-                Transaction history
-            </h2>
-
-            <div class="filter-container">
-
-                <select id="categoryFilter"
-                        aria-label="Filter by expense category">
-
-                    <option value="All">All</option>
-
-                </select>
-
-            </div>
-
-            <div class="table-container">
-
-                <table class="expense-table">
-
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Description</th>
-                            <th>Category</th>
-                            <th>Amount</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="expenseTableBody"></tbody>
-
-                    <tfoot>
-                        <tr>
-                            <td colspan="3">Total</td>
-                            <td id="filteredTotal">₹0</td>
-                        </tr>
-                    </tfoot>
-
-                </table>
-
-            </div>
-
-            <p class="transaction-count" id="transactionCount">
-                Showing 0 of 0 transactions
-            </p>
-
-        </section>
-
-        <!-- Report Footer -->
-
-        <footer class="report-footer">
-
-            <button class="copy-button" id="copyReport">
-
-                <svg width="16" height="16" viewBox="0 0 24 24"
-                     fill="none" stroke="currentColor"
-                     stroke-width="2">
-
-                    <rect x="8" y="8" width="13"
-                          height="13" rx="2"/>
-
-                    <path d="M16 8V5a2 2 0 0 0-2-2H5
+            <path
+              d="M16 8V5a2 2 0 0 0-2-2H5
                              a2 2 0 0 0-2 2v9
-                             a2 2 0 0 0 2 2h3"/>
+                             a2 2 0 0 0 2 2h3"
+            />
+          </svg>
 
-                </svg>
+          <span id="copyButtonText"> Copy report as CSV </span>
+        </button>
 
-                <span id="copyButtonText">
-                    Copy report as CSV
-                </span>
+        <button
+            class="floating-print-button"
+            id="printReport"
+            type="button"
+            onclick="window.print()"
+            title="Print or Save as PDF"
+            aria-label="Print or Save as PDF"
+        >
+            <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+                <path d="M6 9V2h12v7"/>
 
-            </button>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5
+                        a2 2 0 0 1 2-2h16
+                        a2 2 0 0 1 2 2v5
+                        a2 2 0 0 1-2 2h-2"/>
 
-            <p id="statusMessage" role="status"></p>
+                <rect x="6" y="14" width="12" height="8"/>
+            </svg>
+        </button>
 
-        </footer>
-
+        <p id="statusMessage" role="status"></p>
+      </footer>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script src="/js/expenseReport.js"></script>
-</body>
+  </body>
 </html>
