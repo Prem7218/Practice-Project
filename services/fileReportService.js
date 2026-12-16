@@ -48,6 +48,8 @@ async function uploadToS3(data, filename) {
         .upload(params)
         .promise();
 
+        console.log(s3Response);
+
         return s3Response.Location;
 
     } catch(error) {
