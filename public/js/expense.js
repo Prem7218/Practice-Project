@@ -44,7 +44,7 @@ const ai_category = document.getElementById('ai-suggest-category');
 expenseTableBody.addEventListener('click', async (e) => {
 
     const row = e.target.closest('tr');
-    
+
     if (!row) return;
 
     const filename = row.cells[0].textContent.trim();
@@ -187,9 +187,8 @@ function createRow(filename, fileURL, date) {
 
     const tr = document.createElement('tr');
 
-    const link = document.createElement('a');
+    const link = document.createElement('p');
     link.href = fileURL;
-    link.target = '_blank';
     link.textContent = fileURL;
 
     for(let i = 0; i < 3; i++) {
