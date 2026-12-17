@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/css/authPage.css" />
+  <title>Account | Auth</title>
+</head>
+<body>
+  <main class="auth-card">
+    <div class="brand" aria-label="Northstar account">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <span>Northstar</span>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Authentication options">
+      <button class="tab active" id="signup-tab" type="button" role="tab" aria-selected="true" aria-controls="signup-form">Sign Up</button>
+      <button class="tab" id="login-tab" type="button" role="tab" aria-selected="false" aria-controls="login-form">Login</button>
+    </div>
+
+    <form class="form active" id="signup-form" role="tabpanel" aria-labelledby="signup-tab">
+      <h1>Create an account</h1>
+      <p class="subtitle">Enter your details to get started.</p>
+
+      <div class="field">
+        <label for="signup-name">Name</label>
+        <input id="signup-name" name="name" type="text" placeholder="Enter your name" autocomplete="name" required>
+      </div>
+
+      <div class="field">
+        <label for="signup-email">Email</label>
+        <input id="signup-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+      </div>
+
+      <div class="field">
+        <label for="signup-phone">Phone number</label>
+        <input id="signup-phone" name="phone" type="tel" placeholder="Enter your phone number" autocomplete="tel" required>
+      </div>
+
+      <div class="field">
+        <label for="signup-password">Password</label>
+        <input id="signup-password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" minlength="6" required>
+      </div>
+
+      <button class="submit" type="submit">Sign Up</button>
+    </form>
+
+    <form class="form" id="login-form" role="tabpanel" aria-labelledby="login-tab">
+      <h1>Welcome back</h1>
+      <p class="subtitle">Log in to continue to your account.</p>
+
+      <div class="field">
+        <label for="login-email">Email or phone number</label>
+        <input id="login-email" name="email" type="email" placeholder="example@gmail.com" required>
+      </div>
+
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+      </div>
+
+      <button class="submit" type="submit">Login</button>
+    </form>
+  </main>
+
+  <script src="/js/authPage.js"></script>
+</body>
+</html>
