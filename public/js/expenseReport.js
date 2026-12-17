@@ -376,6 +376,51 @@ function escapeCSV(value) {
 
 }
 
+async function copyToClipboard(text) {
+
+    // Modern Clipboard API (HTTPS or localhost)
+    if(window.isSecureContext && navigator.clipboard?.writeText) {
+
+        await navigator.clipboard.writeText(text);
+
+        return;
+    }
+
+    // Legacy fallback for HTTP
+    const textarea = document.createElement('textarea');
+
+    textarea.value = text;
+
+    textarea.style.position = 'fixed';
+    textarea.style.left = '-9999px';
+    textarea.style.top = '0';
+
+    textarea.setAttribute('readonly', '');
+
+    document.body.appendChild(textarea);
+
+    try {
+
+        textarea.focus();
+        textarea.select();
+
+        textarea.setSelectionRange(0, textarea.value.length);
+
+        const copied = document.execCommand('copy');
+
+        if(!copied) {
+
+            throw new Error('Clipboard copy failed');
+
+        }
+
+    } finally {
+
+        textarea.remove();
+
+    }
+
+}
 
 /* Copy Report As CSV */
 
