@@ -408,9 +408,11 @@ copyReport.addEventListener('click', async () => {
 
         ].join('\r\n');
 
-        await navigator.clipboard.writeText(csv);
+        await copyToClipboard(csv);
 
         copyButtonText.textContent = 'Copied successfully!';
+
+        statusMessage.textContent = '';
 
         setTimeout(() => {
 
@@ -424,7 +426,7 @@ copyReport.addEventListener('click', async () => {
         console.error(error);
 
         statusMessage.textContent =
-            'Unable to copy report. Use HTTPS or localhost.';
+            'Unable to copy report. Please try again.';
 
     }
 
