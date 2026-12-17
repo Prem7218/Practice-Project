@@ -72,16 +72,69 @@
             cursor: not-allowed;
         }
 
+        .floating-back-button {
+            position: fixed;
+
+            bottom: 25px;
+            left: 25px;
+
+            width: 60px;
+            height: 60px;
+
+            border: none;
+            border-radius: 50%;
+
+            background: #2563eb;
+            color: #ffffff;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+            z-index: 9999;
+
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+
+            transition:
+                transform 0.25s ease,
+                background 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+
+        .floating-back-button:hover {
+            background: #1d4ed8;
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.45);
+        }
+
+        .floating-back-button:active {
+            transform: scale(0.90);
+        }
+
+        .floating-back-button:focus-visible {
+            outline: 3px solid #93c5fd;
+            outline-offset: 4px;
+        }
+
         /* Mobile Responsive */
 
         @media (max-width: 600px) {
 
-            .floating-print-button {
+            .floating-print-button,
+            .floating-back-button {
                 width: 52px;
                 height: 52px;
 
                 bottom: 18px;
+            }
+
+            .floating-print-button {
                 right: 18px;
+            }
+
+            .floating-back-button {
+                left: 18px;
             }
 
         }
@@ -90,7 +143,8 @@
 
         @media print {
 
-            .floating-print-button {
+            .floating-print-button,
+            .floating-back-button {
                 display: none !important;
             }
 
@@ -559,6 +613,29 @@
           </svg>
 
           <span id="copyButtonText"> Copy report as CSV </span>
+        </button>
+
+        <button
+            class="floating-back-button"
+            id="backToExpense"
+            type="button"
+            onclick="window.location.href='/expense'"
+            title="Back to expenses"
+            aria-label="Back to expenses"
+        >
+            <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+                <path d="M19 12H5" />
+                <path d="M12 19l-7-7 7-7" />
+            </svg>
         </button>
 
         <button
