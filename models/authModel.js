@@ -27,6 +27,35 @@ const AuthCheck = db.define(
       type: DataTypes.STRING(255),
       allowNull: false,
     },
+    background: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      defaultValue: "#dce7ff",
+    },
+    isOnline: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+    lastSeen: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    color: {
+      type: Sequelize.STRING,
+      allowNull: false,
+      defaultValue: "#3c5caa",
+    },
+    avatar: {
+      type: Sequelize.STRING,
+      allowNull: false,
+      defaultValue: "STAR",
+    },
+    group: {
+      type: Sequelize.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
   },
   {
     tableName: "AuthCheck",

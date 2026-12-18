@@ -14,8 +14,8 @@ const sendButton = document.getElementById("sendButton");
 const storageKey = "orbit-chat-conversations";
 
 /* ========================================
-           Demo Users & Messages
-        ======================================== */
+    Demo Users & Messages
+  ======================================== */
 
 function demoTime(hour, minute) {
   const date = new Date();

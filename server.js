@@ -4,6 +4,8 @@ const path = require('path');
 const db = require('./utils/sequelizeDB');
 const app = express();
 
+require('./models/relations/relationModels');
+
 const authRouter = require('./routes/authRoute');
 const chatRouter = require('./routes/chatRoute');
 
