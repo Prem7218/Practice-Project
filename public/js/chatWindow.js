@@ -17,6 +17,13 @@ const storageKey = "orbit-chat-conversations";
     Demo Users & Messages
   ======================================== */
 
+window.addEventListener('DOMContentLoaded', async () => {
+  const resp = await fetch('/chat/users');
+  const data = await resp.json();
+
+  console.log(data);
+});
+
 function demoTime(hour, minute) {
   const date = new Date();
 

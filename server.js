@@ -2,6 +2,7 @@
 const express = require('express');
 const path = require('path');
 const db = require('./utils/sequelizeDB');
+const cookieParser = require('cookie-parser');
 const app = express();
 
 require('./models/relations/relationModels');
@@ -10,6 +11,7 @@ const authRouter = require('./routes/authRoute');
 const chatRouter = require('./routes/chatRoute');
 
 app.use(express.json());
+app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', authRouter);

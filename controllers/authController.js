@@ -47,4 +47,8 @@ const signUp = (req, res) => {
   });
 };
 
-module.exports = { signUp, signIn, loadPage };
+module.exports = { 
+  signUp, 
+  signIn, 
+  loadPage,  
+};

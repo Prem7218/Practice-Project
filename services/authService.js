@@ -1,6 +1,9 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const { AuthCheck } = require("../models/relations/relationModels");
+const {
+  AuthCheck,
+  UserChatting,
+} = require("../models/relations/relationModels");
 const { sendErrorResp, sendSuccessResp } = require("../utils/response");
 
 // Helper to issue both access and refresh tokens consistently
@@ -19,14 +22,14 @@ const setAuthCookies = (res, user) => {
 
   res.cookie("token", accessToken, {
     httpOnly: true,
-    secure: isProduction,
+    secure: true,
     sameSite: "lax",
     maxAge: 15 * 60 * 1000, // 15 minutes
   });
 
   res.cookie("refreshToken", refreshToken, {
     httpOnly: true,
-    secure: isProduction,
+    secure: true,
     sameSite: "lax",
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
   });
@@ -51,7 +54,6 @@ const registerUser = async (res, { name, password, email, phone }) => {
     setAuthCookies(res, newUser);
 
     return sendSuccessResp(res, 201, "User Registered Successfully!");
-
   } catch (error) {
     console.error("RegisterUser Error:", error);
     return sendErrorResp(res, 500, "RegisterUser: Internal Server Error");
@@ -62,30 +64,19 @@ const loginUser = async (res, { email, password }) => {
   try {
     const user = await AuthCheck.findOne({ where: { email } });
 
-    console.log('Cones-1');
-
     if (!user) {
       return sendErrorResp(res, 401, "Invalid email or password");
     }
 
-    console.log('Cones-1');
-
     const isPasswordValid = await bcrypt.compare(password, user.pass);
-
-    console.log('Cones-1');
 
     if (!isPasswordValid) {
       return sendErrorResp(res, 401, "Invalid email or password");
     }
 
-    console.log('Cones-1');
-
     setAuthCookies(res, user);
 
-    console.log('Cones-1');
-
     return sendSuccessResp(res, 200, "Login Successful!");
-    
   } catch (error) {
     console.error("LoginUser Error:", error);
     return sendErrorResp(res, 500, "LoginUser: Internal Server Error");
