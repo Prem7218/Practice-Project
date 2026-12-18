@@ -33,7 +33,7 @@ signupForm.addEventListener("submit", async (event) => {
 
   if (resp.ok) {
     alert("SignUp Successfull!");
-    // window.location.href = "/signUp";
+    window.location.href = '/chat/chatWindow';
   }
 });
 
@@ -52,5 +52,6 @@ loginForm.addEventListener("submit", async (event) => {
 
   if (resp.ok) {
     alert("SignIn Successfull!");
+    window.location.href = '/chat/chatWindow';
   }
 });

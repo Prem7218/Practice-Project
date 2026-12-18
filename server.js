@@ -5,11 +5,13 @@ const db = require('./utils/sequelizeDB');
 const app = express();
 
 const authRouter = require('./routes/authRoute');
+const chatRouter = require('./routes/chatRoute');
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', authRouter);
+app.use('/chat', chatRouter);
 
 async function startServer() {
     try {

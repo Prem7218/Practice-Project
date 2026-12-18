@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/chatWindow.css" />
+    <title>Orbit Chat</title>
+</head>
+
+<body>
+
+    <div class="chat-container" id="chatContainer">
+
+        <!-- Navigation Sidebar -->
+
+        <nav class="navigation">
+
+            <div class="logo" title="Orbit Chat">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H3l2.2-4.8A8.5 8.5 0 1 1 21 11.5Z"/>
+                    <path d="M8 10h9M8 14h6"/>
+                </svg>
+            </div>
+
+            <button class="nav-button active"
+                id="navChats"
+                title="Messages"
+                aria-label="Messages">
+
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H3l2.2-4.8A8.5 8.5 0 1 1 21 11.5Z"/>
+                </svg>
+            </button>
+
+            <button class="nav-button"
+                id="navGroups"
+                title="Groups"
+                aria-label="Groups">
+
+                <svg viewBox="0 0 24 24">
+                    <circle cx="9" cy="8" r="3"/>
+                    <path d="M3 20v-2a6 6 0 0 1 12 0v2"/>
+                    <path d="M16 5a3 3 0 0 1 0 6M21 20v-2a6 6 0 0 0-4-5"/>
+                </svg>
+            </button>
+
+            <div class="nav-space"></div>
+
+            <button class="nav-button theme-toggle"
+                title="Change theme"
+                aria-label="Change theme">
+
+                <svg viewBox="0 0 24 24">
+                    <path d="M20.9 13.2a8.7 8.7 0 0 1-10.1-10A9 9 0 1 0 20.9 13.2Z"/>
+                </svg>
+            </button>
+
+            <div class="profile" title="Your profile">
+                PM
+            </div>
+
+        </nav>
+
+
+        <!-- Users Sidebar -->
+
+        <aside class="users-sidebar" id="usersSidebar">
+
+            <header class="users-header">
+
+                <div>
+                    <h1>Messages<span style="color: var(--primary)">.</span></h1>
+                    <p>All your conversations</p>
+                </div>
+
+                <button class="create-button"
+                    id="createGroupButton"
+                    title="Create group"
+                    aria-label="Create group">
+
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+
+                </button>
+
+            </header>
+
+            <!-- Search -->
+
+            <div class="search-box">
+
+                <svg viewBox="0 0 24 24">
+                    <circle cx="10.5" cy="10.5" r="6.5"/>
+                    <path d="m16 16 5 5"/>
+                </svg>
+
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search conversations..."
+                    aria-label="Search conversations">
+
+            </div>
+
+            <!-- Filters -->
+
+            <div class="filters">
+
+                <button class="filter-button active" data-filter="all">
+                    All chats
+                </button>
+
+                <button class="filter-button" data-filter="unread">
+                    Unread
+                </button>
+
+                <button class="filter-button" data-filter="groups">
+                    Groups
+                </button>
+
+            </div>
+
+            <div class="list-heading">
+                CONVERSATIONS
+            </div>
+
+            <!-- Dynamically Generated Users -->
+
+            <div class="users-list" id="usersList"></div>
+
+            <footer class="sidebar-footer">
+
+                <span class="status-dot"></span>
+                Local demo
+
+                <button class="icon-button mobile-theme theme-toggle"
+                    aria-label="Change theme">
+                    ☾
+                </button>
+
+            </footer>
+
+        </aside>
+
+
+        <!-- Main Chat Panel -->
+
+        <main class="chat-panel">
+
+            <!-- Chat Header -->
+
+            <header class="chat-header">
+
+                <button class="icon-button back-button"
+                    id="backButton"
+                    aria-label="Back to conversations">
+
+                    <svg viewBox="0 0 24 24">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                </button>
+
+                <div id="headerAvatar"></div>
+
+                <div class="chat-title-container">
+                    <h2 id="chatTitle">Alex Morgan</h2>
+                    <p id="chatStatus">Online</p>
+                </div>
+
+                <button class="icon-button"
+                    id="infoButton"
+                    title="Conversation information"
+                    aria-label="Conversation information">
+
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 11v6M12 7h.01"/>
+                    </svg>
+
+                </button>
+
+            </header>
+
+
+            <!-- Messages Container -->
+
+            <div class="chat-messages"
+                id="chatMessages"
+                role="log"
+                aria-live="polite">
+            </div>
+
+
+            <!-- Message Input -->
+
+            <div class="composer">
+
+                <form class="chat-input" id="chatForm" autocomplete="off">
+
+                    <div class="input-wrapper">
+
+                        <div class="emoji-container">
+
+                            <button type="button"
+                                class="icon-button"
+                                id="emojiButton"
+                                aria-label="Choose emoji">
+
+                                <svg viewBox="0 0 24 24">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path d="M8 14a4 4 0 0 0 8 0M9 9h.01M15 9h.01"/>
+                                </svg>
+
+                            </button>
+
+                            <div class="emoji-menu" id="emojiMenu"></div>
+
+                        </div>
+
+                        <textarea
+                            id="messageInput"
+                            placeholder="Write a message..."
+                            rows="1"
+                            maxlength="4000"
+                            aria-label="Write a message"></textarea>
+
+                    </div>
+
+                    <button type="submit"
+                        class="send-button"
+                        id="sendButton"
+                        aria-label="Send message">
+
+                        <svg viewBox="0 0 24 24">
+                            <path d="m3 4 18 8-18 8 3-8-3-8Z"/>
+                            <path d="M6 12h15"/>
+                        </svg>
+
+                    </button>
+
+                </form>
+
+                <div class="composer-note">
+                    Enter to send · Shift + Enter for a new line
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <!-- Create Group Dialog -->
+
+    <dialog id="groupDialog">
+
+        <form id="groupForm">
+
+            <h2>Create a group</h2>
+
+            <p>Enter a name for your new group conversation.</p>
+
+            <input type="text"
+                id="groupName"
+                placeholder="Group name"
+                maxlength="40"
+                required>
+
+            <div class="dialog-buttons">
+
+                <button type="button"
+                    class="dialog-button"
+                    id="cancelGroup">
+                    Cancel
+                </button>
+
+                <button type="submit" class="dialog-button primary">
+                    Create group
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- Conversation Details Dialog -->
+
+    <dialog id="infoDialog">
+
+        <h2 id="infoName"></h2>
+
+        <p id="infoDetails"></p>
+
+        <div class="dialog-buttons">
+
+            <button class="dialog-button" id="clearChat">
+                Clear chat
+            </button>
+
+            <button class="dialog-button primary" id="closeInfo">
+                Done
+            </button>
+
+        </div>
+
+    </dialog>
+
+    <script src="/js/chatWindow.js" ></script>
+</body>
+</html>
