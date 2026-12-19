@@ -122,9 +122,15 @@ socket.addEventListener('message', (event) => {
     }
 });
 
-socket.addEventListener('close', () => {
+socket.addEventListener('close', (event) => {
 
     console.log('WebSocket disconnected');
+
+    console.log('Close Code:', event.code);
+
+    console.log('Reason:', event.reason);
+
+    console.log('Was Clean:', event.wasClean);
 
 });
 
@@ -786,10 +792,6 @@ document.getElementById("clearChat").addEventListener("click", () => {
     infoDialog.close();
   }
 });
-
-/* ========================================
-           Mobile Navigation
-        ======================================== */
 
 document.getElementById("backButton").addEventListener("click", () => {
   chatContainer.classList.remove("chat-open");

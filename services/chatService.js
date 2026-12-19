@@ -1,6 +1,7 @@
 
 const { AuthCheck, UserChatting } = require('../models/relations/relationModels');
 const { sendErrorResp, sendSuccessResp } = require('../utils/response');
+const { sendToUser } = require('../utils/websocketManger');
 const { Op } = require('sequelize');
 
 const allUsers = async (currentUserId, res) => {
@@ -139,18 +140,28 @@ async function validateReceiver(receiverId) {
 const postMessage = async (res, { senderId, receiverId, message }) => {
 
     try {
-        const receiver = validateReceiver(receiverId);
+        const receiver = await validateReceiver(receiverId);
 
         if(!receiver) {
-            sendErrorResp(res, 404, 'Receiver not found');
+          return sendErrorResp(res, 404, 'Receiver not found');
         }
 
         const newMessage = await UserChatting.create({
-
             senderId,
             receiverId,
-            message: message?.trim?.(),
+            message: message.trim(),
             isRead: false
+        });
+
+        console.log('Sender ID:', senderId);
+        console.log('Receiver ID:', receiverId);
+        console.log('Message ID:', newMessage.messageId);
+
+        sendToUser(receiverId, {
+
+            type: 'new-message',
+            data: newMessage.toJSON()
+
         });
 
         return sendSuccessResp(
@@ -159,7 +170,7 @@ const postMessage = async (res, { senderId, receiverId, message }) => {
             'Message sent successfully', 
             newMessage
         );
-    } 
+    }
     catch(error) {
         console.error(error);
         return sendErrorResp(res, 500, 'Internal server error');
