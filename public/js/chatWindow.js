@@ -10,182 +10,188 @@ const usersList = document.getElementById("usersList");
 const searchInput = document.getElementById("searchInput");
 const headerAvatar = document.getElementById("headerAvatar");
 const sendButton = document.getElementById("sendButton");
+let isSending = false;
 
-const storageKey = "orbit-chat-conversations";
-
-/* ========================================
-    Demo Users & Messages
-  ======================================== */
-
-window.addEventListener('DOMContentLoaded', async () => {
-  const resp = await fetch('/chat/users');
-  const data = await resp.json();
-
-  console.log(data);
-});
-
-function demoTime(hour, minute) {
-  const date = new Date();
-
-  date.setHours(hour, minute, 0, 0);
-
-  return date.toISOString();
-}
-
-const defaultUsers = [
-  {
-    id: 1,
-    name: "Alex Morgan",
-    avatar: "AM",
-    background: "#dce7ff",
-    color: "#3c5caa",
-    online: true,
-    group: false,
-    unread: 0,
-    messages: [
-      {
-        text: "Hey! How's the project going?",
-        type: "received",
-        time: demoTime(10, 30),
-      },
-      {
-        text: "Going great! Just finished building our new chat application.",
-        type: "sent",
-        time: demoTime(10, 31),
-      },
-      {
-        text: "That sounds amazing!",
-        type: "received",
-        time: demoTime(10, 32),
-      },
-      {
-        text: "Let's test the messaging flow together.",
-        type: "received",
-        time: demoTime(10, 33),
-      },
-      {
-        text: "Absolutely! I'll share the update soon.",
-        type: "sent",
-        time: demoTime(10, 34),
-      },
-    ],
-  },
-  {
-    id: 2,
-    name: "Sarah Wilson",
-    avatar: "SW",
-    background: "#fce1ef",
-    color: "#bd4485",
-    online: true,
-    group: false,
-    unread: 2,
-    messages: [
-      {
-        text: "Thank you so much!",
-        type: "received",
-        time: demoTime(9, 42),
-      },
-    ],
-  },
-  {
-    id: 3,
-    name: "Development Team",
-    avatar: "DT",
-    background: "#e9dfff",
-    color: "#744bb5",
-    online: false,
-    group: true,
-    unread: 3,
-    messages: [
-      {
-        sender: "John",
-        text: "The backend is ready!",
-        type: "received",
-        time: demoTime(10, 20),
-      },
-      {
-        sender: "Sarah",
-        text: "Great work, team!",
-        type: "received",
-        time: demoTime(10, 21),
-      },
-    ],
-  },
-  {
-    id: 4,
-    name: "John Parker",
-    avatar: "JP",
-    background: "#dcf4e6",
-    color: "#24845a",
-    online: false,
-    group: false,
-    unread: 0,
-    messages: [
-      {
-        text: "See you tomorrow!",
-        type: "received",
-        time: demoTime(9, 30),
-      },
-    ],
-  },
-  {
-    id: 5,
-    name: "Emma Davis",
-    avatar: "ED",
-    background: "#ffe7d3",
-    color: "#bd723b",
-    online: false,
-    group: false,
-    unread: 0,
-    messages: [
-      {
-        text: "Can you review the new design?",
-        type: "received",
-        time: demoTime(8, 45),
-      },
-    ],
-  },
-];
-
-/* ========================================
-           Local Storage
-        ======================================== */
-
-let users = defaultUsers;
-
-try {
-  const savedUsers = JSON.parse(localStorage.getItem(storageKey));
-
-  if (
-    Array.isArray(savedUsers) &&
-    savedUsers.length > 0 &&
-    savedUsers.every(
-      (user) =>
-        user.id &&
-        typeof user.name === "string" &&
-        Array.isArray(user.messages),
-    )
-  ) {
-    users = savedUsers;
-  }
-} catch (error) {
-  console.error("Could not load conversations:", error);
-}
-
-let activeUserId = users[0].id;
+let users = [];
+let activeUserId = null;
 let activeFilter = "all";
 
-function saveMessages() {
+function updateUserStatus(data) {
+
+    const user = users.find(
+        u => Number(u.id) === Number(data.userId)
+    );
+
+    if (!user) return;
+
+    user.online = Boolean(data.isOnline);
+    user.lastSeen = data.lastSeen;
+
+    renderUsers();
+
+    if (getActiveUser()?.id === user.id) {
+
+        renderMessages();
+
+    }
+}
+
+function receiveMessage(msg) {
+
+    const user = users.find(
+        u => Number(u.id) === Number(msg.senderId)
+    );
+
+    if (!user) return;
+
+    const alreadyExists = user.messages.some(
+        m => Number(m.messageId) === Number(msg.messageId)
+    );
+
+    if (alreadyExists) return;
+
+    const newMessage = {
+
+        messageId: msg.messageId,
+        type: "received",
+        text: msg.message,
+        time: msg.createdAt
+
+    };
+
+    user.messages.push(newMessage);
+
+    if (getActiveUser()?.id === user.id) {
+
+        renderMessages();
+
+    } else {
+
+        user.unread = (user.unread || 0) + 1;
+
+    }
+
+    renderUsers();
+}
+
+const protocol =
+  window.location.protocol === 'https:'
+    ? 'wss:'
+    : 'ws:';
+
+const socket = new WebSocket(
+  `${protocol}//${window.location.host}`
+);
+
+socket.addEventListener('open', () => {
+
+    console.log('WebSocket connected successfully');
+
+});
+
+socket.addEventListener('message', (event) => {
+
+    try {
+
+        const data = JSON.parse(event.data);
+
+        console.log('Server Message:', data);
+
+        switch (data.type) {
+
+            case 'connection':
+                console.log(data.message);
+                break;
+
+            case 'new-message':
+                receiveMessage(data.data);
+                break;
+
+            case 'user-status':
+                updateUserStatus(data.data);
+                break;
+
+            default:
+                console.log('Unknown event:', data.type);
+        }
+
+    } catch (error) {
+
+        console.error('WebSocket Message Error:', error);
+
+    }
+});
+
+socket.addEventListener('close', () => {
+
+    console.log('WebSocket disconnected');
+
+});
+
+socket.addEventListener('error', (error) => {
+
+    console.error('WebSocket Error:', error);
+
+});
+
+async function loadUsers() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(users));
+    const resp = await fetch("/chat/users");
+    const data = await resp.json();
+
+    if (!resp.ok || !data.status) {
+      throw new Error(data.message || "Failed to fetch users");
+    }
+
+    users = data.data;
+
+    activeUserId = users[0]?.id ?? null;
+
+    renderUsers();
+    renderMessages();
+    resizeInput();
+
+    if (activeUserId === null) {
+      chatTitle.textContent = "No conversations";
+      chatStatus.textContent = "";
+      headerAvatar.replaceChildren();
+      chatMessages.replaceChildren();
+    }
+
   } catch (error) {
-    console.error("Could not save messages:", error);
+    console.error("Load Users Error:", error);
   }
 }
 
-/* ========================================
-           Helper Functions
-        ======================================== */
+async function saveMessage(receiverId, message) {
+  try {
+    const resp = await fetch(`/chat/messages/${receiverId}`, {
+      method: 'POST',
+
+      headers: {
+        'Content-Type': 'application/json',
+      },
+
+      body: JSON.stringify({ message })
+    });
+
+    const data = await resp.json();
+
+    if (!resp.ok || !data.status) {
+      throw new Error(data.message || "Failed to send message");
+    }
+
+    return data.data;
+    
+  } catch (error) {
+    console.error("Could not save messages:", error);
+    throw error;
+  }
+}
+
+/*  ========================================
+      Helper Functions
+    ======================================== */
 
 function createElement(tag, className, text) {
   const element = document.createElement(tag);
@@ -243,9 +249,9 @@ function getInitials(name) {
     .join("");
 }
 
-/* ========================================
-           Create User Avatar
-        ======================================== */
+/*  ========================================
+      Create User Avatar
+    ======================================== */
 
 function createAvatar(user, showStatus = true) {
   const wrapper = createElement("div", "avatar-wrapper");
@@ -270,9 +276,9 @@ function createAvatar(user, showStatus = true) {
   return wrapper;
 }
 
-/* ========================================
-           Render Users List
-        ======================================== */
+/*  ========================================
+      Render Users List
+    ======================================== */
 
 function renderUsers() {
   usersList.replaceChildren();
@@ -377,9 +383,9 @@ function selectUser(userId) {
 
   chatContainer.classList.add("chat-open");
 
-  saveMessages();
   renderUsers();
   renderMessages();
+  resizeInput();
 
   if (window.innerWidth > 700) {
     messageInput.focus();
@@ -400,8 +406,8 @@ function renderMessages() {
   chatStatus.textContent = user.group
     ? "Group conversation"
     : user.online
-      ? "Online · demo"
-      : "Offline · demo";
+      ? "Online"
+      : "Offline";
 
   chatStatus.classList.toggle("online", user.online && !user.group);
 
@@ -476,11 +482,11 @@ function renderMessages() {
   scrollToLatest();
 }
 
-/* ========================================
-           Send Message
-        ======================================== */
+/*  ========================================
+      Send Message
+    ======================================== */
 
-chatForm.addEventListener("submit", (event) => {
+chatForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const text = messageInput.value.trim();
@@ -489,38 +495,68 @@ chatForm.addEventListener("submit", (event) => {
 
   const user = getActiveUser();
 
-  if (!user) return;
+  if (!user || isSending) return;
 
-  const newMessage = {
-    type: "sent",
-    text: text,
-    time: new Date().toISOString(),
-  };
+  if (user.group) {
+    alert("Group messaging is not implemented yet.");
+    return;
+  }
 
-  user.messages.push(newMessage);
+  isSending = true;
+  sendButton.disabled = true;
 
-  saveMessages();
+  try {
+    const saveMsg = await saveMessage(user.id, text);
 
-  messageInput.value = "";
+    const newMessage = {
+      messageId: saveMsg.messageId,
+      type: "sent",
+      text: saveMsg.message,
+      time: saveMsg.createdAt,
+    };
 
-  resizeInput();
+    user.messages.push(newMessage);
 
-  renderUsers();
-  renderMessages();
+    if(getActiveUser()?.id === user.id) {
 
-  messageInput.focus();
+      if(messageInput.value.trim() === text) {
+        messageInput.value = "";
+      }
+
+      renderMessages();
+      messageInput.focus();
+    }
+
+    renderUsers();
+
+  }
+  catch (error) {
+    console.error("Send Message Error:", error);
+    alert(error.message || "Failed to send message");
+
+  } finally {
+    isSending = false;
+    resizeInput();
+  }
 });
 
-/* ========================================
-           Auto Resize & Enter Key
-        ======================================== */
+/*  ========================================
+      Auto Resize & Enter Key
+    ======================================== */
 
 function resizeInput() {
+  const user = getActiveUser();
+
   messageInput.style.height = "auto";
 
-  messageInput.style.height = Math.min(messageInput.scrollHeight, 120) + "px";
+  messageInput.style.height = 
+    Math.min(messageInput.scrollHeight, 120) + "px";
 
-  sendButton.disabled = !messageInput.value.trim();
+  sendButton.disabled =
+    isSending ||
+    !messageInput.value.trim() ||
+    !user ||
+    user.group;
 }
 
 messageInput.addEventListener("input", resizeInput);
@@ -533,15 +569,11 @@ messageInput.addEventListener("keydown", (event) => {
   }
 });
 
-/* ========================================
-           Search Users
-        ======================================== */
-
 searchInput.addEventListener("input", renderUsers);
 
-/* ========================================
-           Conversation Filters
-        ======================================== */
+/*  ========================================
+      Conversation Filters
+    ======================================== */
 
 function setFilter(filter) {
   activeFilter = filter;
@@ -708,8 +740,6 @@ groupForm.addEventListener("submit", (event) => {
 
   users.push(group);
 
-  saveMessages();
-
   groupDialog.close();
 
   searchInput.value = "";
@@ -726,7 +756,10 @@ groupForm.addEventListener("submit", (event) => {
 const infoDialog = document.getElementById("infoDialog");
 
 document.getElementById("infoButton").addEventListener("click", () => {
+
   const user = getActiveUser();
+
+  if (!user) return;
 
   document.getElementById("infoName").textContent = user.name;
 
@@ -734,7 +767,7 @@ document.getElementById("infoButton").addEventListener("click", () => {
     (user.group ? "Group" : "Personal") +
     " conversation · " +
     user.messages.length +
-    " messages stored locally.";
+    " messages loaded.";
 
   infoDialog.showModal();
 });
@@ -747,7 +780,6 @@ document.getElementById("clearChat").addEventListener("click", () => {
   if (confirm("Do you want to clear this conversation?")) {
     getActiveUser().messages = [];
 
-    saveMessages();
     renderMessages();
     renderUsers();
 
@@ -763,10 +795,4 @@ document.getElementById("backButton").addEventListener("click", () => {
   chatContainer.classList.remove("chat-open");
 });
 
-/* ========================================
-           Initialize Application
-        ======================================== */
-
-renderUsers();
-renderMessages();
-resizeInput();
+window.addEventListener("DOMContentLoaded", loadUsers);

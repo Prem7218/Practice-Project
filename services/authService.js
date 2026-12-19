@@ -2,7 +2,6 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const {
   AuthCheck,
-  UserChatting,
 } = require("../models/relations/relationModels");
 const { sendErrorResp, sendSuccessResp } = require("../utils/response");
 
@@ -49,6 +48,7 @@ const registerUser = async (res, { name, password, email, phone }) => {
       pass: encryptedPass,
       email,
       phone,
+      isOnline: true
     });
 
     setAuthCookies(res, newUser);
@@ -75,6 +75,9 @@ const loginUser = async (res, { email, password }) => {
     }
 
     setAuthCookies(res, user);
+
+    user.isOnline = true;
+    user.save();
 
     return sendSuccessResp(res, 200, "Login Successful!");
   } catch (error) {

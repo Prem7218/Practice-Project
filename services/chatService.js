@@ -12,14 +12,22 @@ const allUsers = async (currentUserId, res) => {
           [Op.ne]: currentUserId
         }
       },
-      attributes: ["userId", "name", "avatar"],
+      attributes: [
+        "userId", 
+        "name", 
+        "avatar",
+        "background",
+        "color",
+        "isOnline",
+        "group"
+      ],
       raw: true,
     });
 
-    const usersWithLastMessage = await Promise.all(
+    const usersWithMessages = await Promise.all(
       users.map(async (user) => {
 
-        const lastMessage = await UserChatting.findOne({
+        const messages = await UserChatting.findAll({
           where: {
             [Op.or]: [
               {
@@ -34,49 +42,76 @@ const allUsers = async (currentUserId, res) => {
           },
 
           attributes: [
+            "messageId",
+            "isRead",
             "message",
             "senderId",
+            "receiverId",
             "createdAt"
           ],
 
           order: [
-            ["createdAt", "DESC"],
-            ["messageId", "DESC"]
+            ["createdAt", "ASC"],
+            ["messageId", "ASC"]
           ],
 
           raw: true,
         });
 
+        // Calculate unread received messages
+        const unread = messages.filter(
+          (msg) =>
+            Number(msg.receiverId) === Number(currentUserId) &&
+            !msg.isRead
+        ).length;
+
         return {
           id: user.userId,
           name: user.name,
           avatar: user.avatar,
+          background: user.background,
+          color: user.color,
+          online: Boolean(user.isOnline),
+          group: Boolean(user.group),
+          unread,
 
-          lastMessage: lastMessage?.message ?? null,
+          messages: messages.map((msg) => ({
 
-          lastMessageTime: lastMessage?.createdAt ?? null,
+              messageId: msg.messageId,
 
-          isMyMessage: lastMessage
-            ? Number(lastMessage.senderId) === Number(currentUserId)
-            : false
+              text: msg.message,
+
+              type:
+                  Number(msg.senderId) === Number(currentUserId)
+                      ? "sent"
+                      : "received",
+
+              time: msg.createdAt
+
+          }))
         };
 
       })
     );
 
-    // Sort conversations by latest message
-    usersWithLastMessage.sort((a, b) => {
+    // Sort users by their latest conversation message
+    usersWithMessages.sort((a, b) => {
+
+      const aTime = a.messages.at(-1)?.time;
+      const bTime = b.messages.at(-1)?.time;
+
       return (
-        new Date(b.lastMessageTime || 0).getTime() -
-        new Date(a.lastMessageTime || 0).getTime()
+        new Date(bTime || 0).getTime() -
+        new Date(aTime || 0).getTime()
       );
+
     });
 
     return sendSuccessResp(
       res,
       200,
       "All users fetched successfully",
-      usersWithLastMessage
+      usersWithMessages
     );
 
   } catch (error) {
@@ -114,8 +149,8 @@ const postMessage = async (res, { senderId, receiverId, message }) => {
 
             senderId,
             receiverId,
-            message: message.trim()
-
+            message: message?.trim?.(),
+            isRead: false
         });
 
         return sendSuccessResp(
@@ -142,7 +177,7 @@ const getMessages = async (res, { senderId, receiverId }) => {
 
         const messages = await UserChatting.findAll(
             {
-                where: { 
+                where: {
                     [Op.or]: [
                         {
                             senderId: senderId,

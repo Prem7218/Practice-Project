@@ -13,7 +13,7 @@ const chatWithUser = (req, res) => {
   return res.sendFile(path.join(__dirname, '..', 'views', 'chatWindow.html'));
 }
 
-function getValidateUserDetail(req) {
+function getValidateUserDetail(res, req) {
 
   const senderId = req.user.userId;
   const receiverId = Number(req.params.receiverId);
@@ -34,7 +34,7 @@ function getValidateUserDetail(req) {
 const sendMessage = (req, res) => {
   
   try {
-    const { senderId, receiverId, message } = getValidateUserDetail(req);
+    const { senderId, receiverId, message } = getValidateUserDetail(res, req);
 
     if(typeof message !== 'string' ||
       !message.trim() ||
@@ -59,7 +59,7 @@ const sendMessage = (req, res) => {
 const getMessages = (req, res) => {
 
   try {
-    const { senderId, receiverId } = getValidateUserDetail(req);
+    const { senderId, receiverId } = getValidateUserDetail(res, req);
 
     return chatService.getMessages(res, {
       senderId,

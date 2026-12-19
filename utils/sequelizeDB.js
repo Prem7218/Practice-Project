@@ -10,6 +10,9 @@ const db = new Sequelize(
         host: 'localhost',//process.env.DB_HOST,
         // port: 3306,
         dialect: process.env.DIALECT,
+        dialectOptions: {
+        allowPublicKeyRetrieval: true
+        },
         logging: false
     }
 );
