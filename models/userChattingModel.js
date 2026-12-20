@@ -26,7 +26,12 @@ const UserChatting = db.define(
         type: DataTypes.BOOLEAN,
         allowNull: false,
         defaultValue: false
-    }
+    },
+    readAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      defaultValue: null
+    },
   },
   {
     tableName: "UserChatting",

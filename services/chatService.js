@@ -1,8 +1,81 @@
 
 const { AuthCheck, UserChatting } = require('../models/relations/relationModels');
 const { sendErrorResp, sendSuccessResp } = require('../utils/response');
-const { sendToUser } = require('../utils/websocketManger');
 const { Op } = require('sequelize');
+const {
+    sendToUser,
+    isUserOnline
+} = require('../utils/websocketManger');
+
+async function markMessagesAsRead(
+    senderId,
+    receiverId,
+    res
+) {
+
+    try {
+
+        const readAt = new Date();
+
+        const [updatedCount] = await UserChatting.update(
+
+            {
+                isRead: true,
+                readAt
+            },
+
+            {
+                where: {
+                    senderId,
+                    receiverId,
+                    isRead: false
+                }
+            }
+
+        );
+
+        // Notify the original sender
+
+        if (updatedCount > 0) {
+
+            sendToUser(senderId, {
+
+                type: 'message-read',
+
+                data: {
+                    senderId,
+                    receiverId,
+                    readAt,
+                    updatedCount
+                }
+
+            });
+
+        }
+
+        return sendSuccessResp(
+            res,
+            200,
+            'Messages marked as read',
+            {
+                updatedCount,
+                readAt
+            }
+        );
+
+    } catch (error) {
+
+        console.error('Read Status Error:', error);
+
+        return sendErrorResp(
+            res,
+            500,
+            'Failed to update read status'
+        );
+
+    }
+
+}
 
 const allUsers = async (currentUserId, res) => {
   try {
@@ -20,6 +93,7 @@ const allUsers = async (currentUserId, res) => {
         "background",
         "color",
         "isOnline",
+        "lastSeen",
         "group"
       ],
       raw: true,
@@ -60,10 +134,9 @@ const allUsers = async (currentUserId, res) => {
         });
 
         // Calculate unread received messages
-        const unread = messages.filter(
-          (msg) =>
-            Number(msg.receiverId) === Number(currentUserId) &&
-            !msg.isRead
+        const unread = messages.filter(msg =>
+          Number(msg.receiverId) === Number(currentUserId) &&
+          !msg.isRead
         ).length;
 
         return {
@@ -72,11 +145,12 @@ const allUsers = async (currentUserId, res) => {
           avatar: user.avatar,
           background: user.background,
           color: user.color,
-          online: Boolean(user.isOnline),
+          online: isUserOnline(user.userId),
+          lastSeen: user.lastSeen,
           group: Boolean(user.group),
           unread,
 
-          messages: messages.map((msg) => ({
+          messages: messages.map(msg => ({
 
               messageId: msg.messageId,
 
@@ -87,7 +161,11 @@ const allUsers = async (currentUserId, res) => {
                       ? "sent"
                       : "received",
 
-              time: msg.createdAt
+              time: msg.createdAt,
+
+              isRead: Boolean(msg.isRead),
+
+              readAt: msg.readAt
 
           }))
         };
@@ -220,5 +298,6 @@ const getMessages = async (res, { senderId, receiverId }) => {
 module.exports = {
     postMessage,
     getMessages,
-    allUsers
+    allUsers,
+    markMessagesAsRead
 }

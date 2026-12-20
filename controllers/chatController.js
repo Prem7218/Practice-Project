@@ -16,7 +16,6 @@ const chatWithUser = (req, res) => {
 function getValidateUserDetail(req, res) {
 
     const senderId = Number(req.user.userId);
-
     const receiverId = Number(req.params.receiverId);
 
     if (!Number.isInteger(receiverId) || receiverId <= 0) {
@@ -36,6 +35,45 @@ function getValidateUserDetail(req, res) {
     }
 
     return { senderId, receiverId };
+
+}
+
+async function markMessagesAsRead(req, res) {
+
+    try {
+
+        const receiverId = Number(req.user.userId);
+        const senderId = Number(req.params.senderId);
+
+        if (
+            !Number.isSafeInteger(senderId) ||
+            senderId <= 0 ||
+            senderId === receiverId
+        ) {
+            return sendErrorResp(
+                res,
+                400,
+                'Invalid sender ID'
+            );
+        }
+
+        return await chatService.markMessagesAsRead(
+            senderId,
+            receiverId,
+            res
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        return sendErrorResp(
+            res,
+            500,
+            'Failed to update read status'
+        );
+
+    }
 
 }
 
@@ -112,5 +150,6 @@ module.exports = {
   chatWithUser,
   sendMessage,
   getMessages,
-  getAllUsers
+  getAllUsers,
+  markMessagesAsRead
 };

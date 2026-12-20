@@ -16,6 +16,201 @@ let users = [];
 let activeUserId = null;
 let activeFilter = "all";
 
+/* ========================================
+          Socket.IO Connection
+   ======================================== */
+
+const socket = io();
+
+// Connection established
+
+socket.on('connect', () => {
+
+    console.log('Socket.IO connected successfully');
+
+    console.log('Socket ID:', socket.id);
+
+});
+
+// Authentication confirmation
+
+socket.on('connection-success', (data) => {
+
+    console.log(data.message);
+
+    console.log('Authenticated User ID:', data.userId);
+
+});
+
+// Receive real-time messages
+
+socket.on('new-message', (data) => {
+
+    try {
+
+        console.log('New Message:', data);
+
+        receiveMessage(data);
+
+    } catch (error) {
+
+        console.error('Receive Message Error:', error);
+
+    }
+
+});
+
+// Receive online/offline status
+
+socket.on('user-status', (data) => {
+    updateUserStatus(data);
+});
+
+// Disconnection
+
+socket.on('disconnect', (reason) => {
+
+    console.log('Socket.IO disconnected');
+
+    console.log('Reason:', reason);
+
+});
+
+// Connection error
+
+socket.on('connect_error', (error) => {
+
+    console.error(
+        'Socket.IO Connection Error:',
+        error.message
+    );
+
+});
+
+// Reconnection
+
+socket.io.on('reconnect', (attempt) => {
+
+    console.log('Reconnected successfully');
+
+    console.log('Attempts:', attempt);
+
+});
+
+// Reconnection attempt
+
+socket.io.on('reconnect_attempt', (attempt) => {
+
+    console.log('Reconnection attempt:', attempt);
+
+});
+
+socket.on("message-read", (data) => {
+
+    const user = users.find(
+
+        u => Number(u.id) === Number(data.receiverId)
+
+    );
+
+    if (!user) return;
+
+    user.messages.forEach(message => {
+
+        if (
+            message.type === "sent" &&
+            new Date(message.time) <= new Date(data.readAt)
+        ) {
+
+            message.isRead = true;
+
+            message.readAt = data.readAt;
+
+        }
+
+    });
+
+    renderUsers();
+
+    if (getActiveUser()?.id === user.id) {
+
+        renderMessages();
+
+    }
+
+});
+
+async function markMessagesAsRead(senderId) {
+
+    try {
+
+        const resp = await fetch(
+            `/chat/messages/read/${senderId}`,
+            {
+                method: "PATCH"
+            }
+        );
+
+        const data = await resp.json();
+
+        if (!resp.ok || !data.status) {
+
+            throw new Error(
+                data.message || "Failed to mark messages as read"
+            );
+
+        }
+
+        return data.data;
+
+    } catch (error) {
+
+        console.error("Read Status Error:", error);
+
+        throw error;
+
+    }
+
+}
+
+function formatLastSeen(lastSeen) {
+
+    if (!lastSeen) return "Offline";
+
+    const date = new Date(lastSeen);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Offline";
+    }
+
+    const today = new Date();
+
+    const yesterday = new Date();
+
+    yesterday.setDate(today.getDate() - 1);
+
+    const time = date.toLocaleTimeString("en-IN", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+    });
+
+    if (date.toDateString() === today.toDateString()) {
+
+        return `Last seen today at ${time}`;
+
+    }
+
+    if (date.toDateString() === yesterday.toDateString()) {
+
+        return `Last seen yesterday at ${time}`;
+
+    }
+
+    return `Last seen ${date.toLocaleDateString("en-IN")} at ${time}`;
+
+}
+
 function updateUserStatus(data) {
 
     const user = users.find(
@@ -25,7 +220,12 @@ function updateUserStatus(data) {
     if (!user) return;
 
     user.online = Boolean(data.isOnline);
-    user.lastSeen = data.lastSeen;
+
+    if (data.lastSeen !== undefined) {
+
+        user.lastSeen = data.lastSeen;
+
+    }
 
     renderUsers();
 
@@ -36,7 +236,7 @@ function updateUserStatus(data) {
     }
 }
 
-function receiveMessage(msg) {
+async function receiveMessage(msg) {
 
     const user = users.find(
         u => Number(u.id) === Number(msg.senderId)
@@ -51,19 +251,43 @@ function receiveMessage(msg) {
     if (alreadyExists) return;
 
     const newMessage = {
-
         messageId: msg.messageId,
         type: "received",
         text: msg.message,
-        time: msg.createdAt
-
+        time: msg.createdAt,
+        isRead: Boolean(msg.isRead),
+        readAt: msg.readAt
     };
 
     user.messages.push(newMessage);
 
-    if (getActiveUser()?.id === user.id) {
+    const isChatOpen =
+        Number(activeUserId) === Number(user.id) &&
+        document.visibilityState === "visible" &&
+        (
+            window.innerWidth > 700 ||
+            chatContainer.classList.contains("chat-open")
+        );
+
+    if (isChatOpen) {
 
         renderMessages();
+
+        try {
+
+            await markMessagesAsRead(user.id);
+
+            newMessage.isRead = true;
+
+            user.unread = 0;
+
+        } catch (error) {
+
+            user.unread = (user.unread || 0) + 1;
+
+            console.error(error);
+
+        }
 
     } else {
 
@@ -72,73 +296,8 @@ function receiveMessage(msg) {
     }
 
     renderUsers();
+
 }
-
-const protocol =
-  window.location.protocol === 'https:'
-    ? 'wss:'
-    : 'ws:';
-
-const socket = new WebSocket(
-  `${protocol}//${window.location.host}`
-);
-
-socket.addEventListener('open', () => {
-
-    console.log('WebSocket connected successfully');
-
-});
-
-socket.addEventListener('message', (event) => {
-
-    try {
-
-        const data = JSON.parse(event.data);
-
-        console.log('Server Message:', data);
-
-        switch (data.type) {
-
-            case 'connection':
-                console.log(data.message);
-                break;
-
-            case 'new-message':
-                receiveMessage(data.data);
-                break;
-
-            case 'user-status':
-                updateUserStatus(data.data);
-                break;
-
-            default:
-                console.log('Unknown event:', data.type);
-        }
-
-    } catch (error) {
-
-        console.error('WebSocket Message Error:', error);
-
-    }
-});
-
-socket.addEventListener('close', (event) => {
-
-    console.log('WebSocket disconnected');
-
-    console.log('Close Code:', event.code);
-
-    console.log('Reason:', event.reason);
-
-    console.log('Was Clean:', event.wasClean);
-
-});
-
-socket.addEventListener('error', (error) => {
-
-    console.error('WebSocket Error:', error);
-
-});
 
 async function loadUsers() {
   try {
@@ -349,6 +508,7 @@ function renderUsers() {
     const userMeta = createElement("div", "user-meta");
 
     if (lastMessage) {
+
       const time = createElement(
         "span",
         "last-time",
@@ -374,33 +534,72 @@ function renderUsers() {
   });
 }
 
-/* ========================================
-           Select User
-        ======================================== */
+/*  ========================================
+                  Select User
+    ======================================== */
 
-function selectUser(userId) {
-  activeUserId = userId;
+async function selectUser(userId) {
 
-  const user = getActiveUser();
+    activeUserId = userId;
 
-  if (!user) return;
+    const user = getActiveUser();
 
-  user.unread = 0;
+    if (!user) return;
 
-  chatContainer.classList.add("chat-open");
+    chatContainer.classList.add("chat-open");
 
-  renderUsers();
-  renderMessages();
-  resizeInput();
+    renderUsers();
+    renderMessages();
+    resizeInput();
 
-  if (window.innerWidth > 700) {
-    messageInput.focus();
-  }
+    if (window.innerWidth > 700) {
+
+        messageInput.focus();
+
+    }
+
+    // Group read receipts are not implemented yet
+
+    if (user.group) return;
+
+    try {
+
+        await markMessagesAsRead(userId);
+
+        user.unread = 0;
+
+        user.messages.forEach(message => {
+
+            if (message.type === "received") {
+
+                message.isRead = true;
+
+            }
+
+        });
+
+        renderUsers();
+
+        if (activeUserId === userId) {
+
+            renderMessages();
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Could not update read status:",
+            error
+        );
+
+    }
+
 }
 
-/* ========================================
-           Render Individual Chat
-        ======================================== */
+/*  ========================================
+          Render Individual Chat
+    ======================================== */
 
 function renderMessages() {
   const user = getActiveUser();
@@ -412,8 +611,8 @@ function renderMessages() {
   chatStatus.textContent = user.group
     ? "Group conversation"
     : user.online
-      ? "Online"
-      : "Offline";
+        ? "Online"
+        : formatLastSeen(user.lastSeen);
 
   chatStatus.classList.toggle("online", user.online && !user.group);
 
@@ -478,6 +677,22 @@ function renderMessages() {
       formatTime(message.time),
     );
 
+    if (message.type === "sent") {
+        const readStatus = createElement(
+
+            "span",
+
+            message.isRead
+                ? "message-tick read"
+                : "message-tick unread",
+
+            message.isRead ? "✓✓" : "✓"
+
+        );
+
+        timestamp.appendChild(readStatus);
+    }
+
     content.append(messageBubble, timestamp);
 
     messageContainer.appendChild(content);
@@ -515,10 +730,12 @@ chatForm.addEventListener("submit", async (event) => {
     const saveMsg = await saveMessage(user.id, text);
 
     const newMessage = {
-      messageId: saveMsg.messageId,
-      type: "sent",
-      text: saveMsg.message,
-      time: saveMsg.createdAt,
+        messageId: saveMsg.messageId,
+        type: "sent",
+        text: saveMsg.message,
+        time: saveMsg.createdAt,
+        isRead: Boolean(saveMsg.isRead),
+        readAt: saveMsg.readAt
     };
 
     user.messages.push(newMessage);
@@ -755,9 +972,9 @@ groupForm.addEventListener("submit", (event) => {
   selectUser(group.id);
 });
 
-/* ========================================
-           Conversation Information
-        ======================================== */
+/*  ========================================
+          Conversation Information
+    ======================================== */
 
 const infoDialog = document.getElementById("infoDialog");
 
@@ -775,7 +992,7 @@ document.getElementById("infoButton").addEventListener("click", () => {
     user.messages.length +
     " messages loaded.";
 
-  infoDialog.showModal();
+    infoDialog.showModal();
 });
 
 document.getElementById("closeInfo").addEventListener("click", () => {
