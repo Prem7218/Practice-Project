@@ -8,7 +8,7 @@ const p = document.getElementById("output");
 
 const id = window.location.pathname.split("/").pop();
 
-const host = "http://13.233.201.98";
+const host = "https://13.233.201.98";
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();

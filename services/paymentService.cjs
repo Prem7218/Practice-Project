@@ -33,7 +33,7 @@ const createOrder = async (
                 customer_phone: customerPhone 
             },
             order_meta: {
-                "return_url": `http://13.233.201.98/payroute/payment-status/"${orderId}`,
+                "return_url": `https://13.233.201.98/payroute/payment-status/"${orderId}`,
             },
 
             order_expiry_time: formattedExpiryDate,

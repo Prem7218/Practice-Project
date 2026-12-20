@@ -21,7 +21,7 @@ const startServer = async () => {
         console.log('Tables synchronized!');
 
         app.listen(PORT, () => {
-            console.log(`Server Hosted: http://13.233.201.98/:${PORT}`);
+            console.log(`Server Hosted: https://13.233.201.98/:${PORT}`);
         });
 
     } catch (error) {
