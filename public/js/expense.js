@@ -7,6 +7,7 @@ const cashfree = Cashfree({
     mode: "sandbox"
 });
 
+let abortController = null;
 let debounceId = null;
 let resetId = null;
 let typingId = null;
@@ -36,10 +37,10 @@ const downloadBtn = document.getElementById("downloadReport");
 const premium = document.getElementById('premium');
 
 const expenseTableBody = document.getElementById("expenseTableBody");
+const ai_category = document.getElementById('ai-suggest-category');
 const reportSection = document.getElementById('reportSection');
 const reportCount = document.getElementById('reportCount');
-
-const ai_category = document.getElementById('ai-suggest-category');
+const leftSide = document.querySelector('.left-side');
 
 expenseTableBody.addEventListener('click', async (e) => {
 
@@ -52,16 +53,6 @@ expenseTableBody.addEventListener('click', async (e) => {
     window.location.href =
         `/file/expense-report.html?filename=${encodeURIComponent(filename)}`;
 });
-
-function stopThink() {
-
-    clearTimeout(debounceId);
-    clearInterval(typingId);
-    clearTimeout(resetId);
-
-    requestId++;
-    ai_category.innerText = 'AI Response';
-}
 
 premium.addEventListener('click',async () => {
 
@@ -112,68 +103,67 @@ premium.addEventListener('click',async () => {
     }
 });
 
-description.addEventListener('input', async (e) => {
+description.addEventListener('input', (e) => {
 
     const ask = e.target.value.trim();
 
     stopThink();
 
     const currentRequest = requestId;
-
-    if(!ask) {
-        return ;
-    }
+    if (!ask) return;
 
     let dots = 0;
-
     ai_category.innerText = 'thinking';
 
     typingId = setInterval(() => {
-
         dots = (dots + 1) % 4;
         ai_category.innerText = 'thinking' + '.'.repeat(dots);
+    }, 300);
 
-    }, 400);
-
+    // 300ms debounce instead of 1000ms
     debounceId = setTimeout(async () => {
-
+        abortController = new AbortController();
+        
         try {
             const resp = await fetch('/ai', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ ask: ask + `With Budget of ${expense.value || 0}` })
+                headers: { 'Content-Type': 'application/json' },
+                signal: abortController.signal,
+                body: JSON.stringify({ ask: `${ask} (Budget: ${expense.value || 0})` })
             });
 
-            if(!resp.ok) {
-                throw new Error('AI request failed');
-            }
-
+            if (!resp.ok) throw new Error('AI request failed');
             const data = await resp.json();
 
-            if(currentRequest !== requestId) return;
-
+            if (currentRequest !== requestId) return;
             clearInterval(typingId);
-
             ai_category.innerText = data.data?.answer || 'Other';
 
             resetId = setTimeout(() => {
-
-                if(currentRequest !== requestId) return;
-
+                if (currentRequest !== requestId) return;
                 stopThink();
+            }, 10000);
 
-            },10000);
-
-        } catch(error) {
-            if(currentRequest !== requestId) return;
-            
+        } catch (error) {
+            if (error.name === 'AbortError' || currentRequest !== requestId) return;
             stopThink();
         }
-
-    }, 1000);
+    }, 300);
 });
+
+function stopThink() {
+
+    clearTimeout(debounceId);
+    clearInterval(typingId);
+    clearTimeout(resetId);
+
+    if (abortController) {
+        abortController.abort();
+        abortController = null;
+    }
+    requestId++;
+    ai_category.innerText = 'AI Response';
+}
 
 function formatDate(dateString) {
     return new Date(dateString).toLocaleString('en-IN', {
@@ -298,7 +288,7 @@ function displayExpenses(recordsPerPage) {
     ul.innerHTML = '';
 
     if (expenses.length === 0) {
-        ul.innerHTML = '<li>No expenses found!</li>';
+        ul.innerHTML = `<li style="list-style: none; text-align: center; color: #6c757d; padding: 16px; font-style: italic;"> No expenses found! </li>`;
     }
 
     currentExpenses.forEach(item => {
@@ -310,22 +300,102 @@ function displayExpenses(recordsPerPage) {
             expense_disc
         } = item;
 
+
+        // Create Expense Row
+
         const li = createList();
 
-        li.innerHTML = `
-            <p id="${expenseId}">
-                <span class="${category}">${category}</span> -
-                <span>${expense_disc}</span> -
-                <span>₹${expense}</span>
-            </p>
-        `;
+        li.dataset.expenseId = expenseId;
+
+
+        // ==========================================
+        // COLUMN 1 - CATEGORY
+        // ==========================================
+
+        const categoryElement = document.createElement('span');
+
+        const categoryName = String(category || 'other')
+            .trim()
+            .toLowerCase();
+
+        categoryElement.className =
+            'category-badge category-' +
+            categoryName.replace(/[^a-z]/g, '');
+
+        categoryElement.textContent =
+            categoryName === 'transport'
+                ? 'Transportation'
+                : categoryName.charAt(0).toUpperCase()
+                    + categoryName.slice(1);
+
+
+        // ==========================================
+        // COLUMN 2 - DESCRIPTION
+        // ==========================================
+
+        const descriptionElement = document.createElement('p');
+
+        descriptionElement.className = 'expense-description';
+
+        descriptionElement.textContent =
+            expense_disc || 'No description';
+
+
+        // ==========================================
+        // COLUMN 3 - AMOUNT
+        // ==========================================
+
+        const amountElement = document.createElement('span');
+
+        amountElement.className = 'expense-amount';
+
+        amountElement.textContent =
+            ExpenseUI.formatCurrency(expense);
+
+
+        // ==========================================
+        // COLUMN 4 - ACTIONS
+        // ==========================================
+
+        const actions = document.createElement('div');
+
+        actions.className = 'expense-actions';
+
+
+        // Use Your Existing addBtn Function
+
+        const editBtn = addBtn('edit-bookmark');
+
+        const deleteBtn = addBtn('delete-bookmark');
+
+        editBtn.textContent = 'Edit';
+
+        deleteBtn.textContent = 'Delete';
+
+
+        // Append Both Buttons Inside One Column
+
+        actions.append(editBtn, deleteBtn);
+
+
+        // ==========================================
+        // APPEND ALL FOUR COLUMNS
+        // ==========================================
 
         li.append(
-            addBtn('delete-bookmark'),
-            addBtn('edit-bookmark')
+
+            categoryElement,
+
+            descriptionElement,
+
+            amountElement,
+
+            actions
+
         );
 
-        ul.append(li);
+        ul.appendChild(li);
+
     });
 
     const showingFrom = expenses.length === 0
@@ -427,79 +497,338 @@ function addBtn(check) {
 async function loadContent() {
 
     try {
-        ul.innerHTML = '';
-        usersList.innerHTML = '';
+
+        // Clear previous data
+
+        ul.replaceChildren();
+        usersList.replaceChildren();
+
+        // Reset premium UI
+
+        ExpenseUI.setPremium(false);
+
+        downloadBtn.hidden = true;
+
+        reportSection.classList.remove('show');
+
+
+        // Get JWT Token
 
         const token = sessionStorage.getItem('user');
 
         if (!token) {
-           window.location.href = '/';
-           return;
+
+            window.location.href = '/';
+
+            return;
+
         }
 
-        const resp = await axios.get(`${host}/${end_point}`, {
+
+        // Authorization Headers
+
+        const config = {
+
             headers: {
+
                 Authorization: `Bearer ${token}`
+
             }
-        });
 
-        const response = await axios.get(`${host}/auth/users`);
-        const users = response.data?.data;
+        };
 
-        for(let user of users) {
 
-            const li = createList();
-            li.classList.add('user-item');
+        // Fetch Current User Expenses
 
-            const {
-                name,
-                totalExpense
-            } = user;
+        const resp = await axios.get(
 
-            const avatar = document.createElement('div');
-            avatar.classList.add('user-avatar');
-            avatar.textContent = name.charAt(0).toUpperCase();
+            `${host}/${end_point}`,
 
-            const details = document.createElement('div');
-            details.classList.add('user-details');
+            config
 
-            const username = document.createElement('p');
-            username.classList.add('user-name');
-            username.textContent = name;
+        );
 
-            const total = document.createElement('p');
-            total.classList.add('user-total');
-            total.textContent =
-                `Total: ₹${Number(totalExpense).toLocaleString('en-IN')}`;
 
-            details.append(name, total);
+        // Extract User Data
 
-            li.append(avatar, details);
-            usersList.append(li);
-        }
+        const {
 
-        // Store all expenses received from backend
-        const { expenses: expense, premium_user } = resp.data?.data;
-        premium_Id = premium_user;
-        expenses = expense || [];
+            expenses: expense = [],
 
-        if(!premium_user) {
-            downloadBtn.style.display = 'none';
-            reportSection.style.display = 'none';
-            premium.style.display = 'block';
-        }
-        else {
-            downloadBtn.style.display = 'block';
-            reportSection.style.display = 'block';
-            premium.style.display = 'none';
-        }
+            premium_user = false
 
-        // Render current page
+        } = resp.data?.data || {};
+
+
+        // Check Premium Membership
+
+        const isPremium =
+
+            premium_user === true ||
+
+            premium_user === 1;
+
+
+        // Store Data
+
+        premium_Id = isPremium;
+
+        expenses = Array.isArray(expense) ? expense : [];
+
+
+        // Update Premium UI
+
+        ExpenseUI.setPremium(isPremium);
+
+
+        // Download Button Visibility
+
+        downloadBtn.hidden = !isPremium;
+
+
+        // Report History Visibility
+
+        reportSection.classList.toggle(
+
+            'show',
+
+            isPremium
+
+        );
+
+
+        // Render Expenses
+
         displayExpenses(getRecordsPerPage());
 
-    } catch(error) {
-        console.log(error);
+
+        // Fetch Leaderboard Only For Premium Users
+
+        if (isPremium) {
+
+            await loadLeaderboard(config);
+
+        }
+
+    } catch (error) {
+
+        console.error(
+
+            'Failed to load dashboard:',
+
+            error.message
+
+        );
+
+
+        // Invalid or Expired Token
+
+        if (error.response?.status === 401) {
+
+            sessionStorage.removeItem('user');
+
+            window.location.href = '/';
+
+            return;
+
+        }
+
+
+        // Display Error Message
+
+        const message = document.getElementById('message');
+
+        message.textContent =
+
+            'Unable to load expenses. Please try again.';
+
+        message.className = 'error';
+
     }
+
+}
+
+async function loadLeaderboard(config) {
+
+    try {
+
+        usersList.replaceChildren();
+
+
+        // Fetch Users
+
+        const response = await axios.get(
+
+            `${host}/auth/users`,
+
+            config
+
+        );
+
+
+        const users = response.data?.data;
+
+
+        // Validate Response
+
+        if (!Array.isArray(users) || users.length === 0) {
+
+            const emptyMessage = document.createElement('li');
+
+            emptyMessage.className = 'leaderboard-empty';
+
+            emptyMessage.textContent =
+
+                'No spending data available.';
+
+            usersList.appendChild(emptyMessage);
+
+            return;
+
+        }
+
+
+        // Sort Users By Highest Expense
+
+        const sortedUsers = [...users].sort(
+
+            (a, b) =>
+
+                Number(b.totalExpense || 0) -
+
+                Number(a.totalExpense || 0)
+
+        );
+
+
+        // Document Fragment
+
+        const fragment = document.createDocumentFragment();
+
+
+        // Create Leaderboard
+
+        for (const user of sortedUsers) {
+
+            const {
+
+                name,
+
+                totalExpense
+
+            } = user;
+
+
+            const displayName = name?.trim() || 'Unknown User';
+
+
+            // User List Item
+
+            const li = document.createElement('li');
+
+            li.className = 'user-item';
+
+
+            // User Avatar
+
+            const avatar = document.createElement('div');
+
+            avatar.className = 'user-avatar';
+
+            avatar.textContent = displayName
+
+                .split(/\s+/)
+
+                .slice(0, 2)
+
+                .map(word => word.charAt(0).toUpperCase())
+
+                .join('');
+
+
+            // User Details
+
+            const details = document.createElement('div');
+
+            details.className = 'user-details';
+
+
+            // Username
+
+            const username = document.createElement('p');
+
+            username.className = 'user-name';
+
+            username.textContent = displayName;
+
+
+            // Total Expense
+
+            const total = document.createElement('p');
+
+            total.className = 'user-total';
+
+            total.textContent = ExpenseUI.formatCurrency(
+
+                totalExpense || 0
+
+            );
+
+
+            // Append Elements
+
+            details.append(username, total);
+
+            li.append(avatar, details);
+
+            fragment.appendChild(li);
+
+        }
+
+
+        usersList.appendChild(fragment);
+
+
+    } catch (error) {
+
+        console.error(
+
+            'Failed to load leaderboard:',
+
+            error.message
+
+        );
+
+        usersList.replaceChildren();
+
+
+        if (error.response?.status === 403) {
+
+            ExpenseUI.setPremium(false);
+
+            premium_Id = false;
+
+            downloadBtn.hidden = true;
+
+            reportSection.classList.remove('show');
+
+            return;
+
+        }
+
+
+        const errorMessage = document.createElement('li');
+
+        errorMessage.className = 'leaderboard-error';
+
+        errorMessage.textContent =
+
+            'Unable to load the leaderboard.';
+
+        usersList.appendChild(errorMessage);
+
+    }
+
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
@@ -622,66 +951,168 @@ form.addEventListener('submit',async (e) => {
 ul.addEventListener('click', async (event) => {
 
     try {
-        if(event.target.classList.contains('edit-bookmark')) {
-            let parentId = event.target.parentElement.querySelector('p').id;
-            const token = sessionStorage.getItem('user');
 
-            if(!token || !parentId) {
-                alert('Please Sign In then try...');
-                window.location.href = '/';
-                return ;
+        const button = event.target.closest(
+            '.edit-bookmark, .delete-bookmark'
+        );
+
+        if (!button) return;
+
+
+        // Get Expense ID
+
+        const parentId = button
+            .closest('.web-link')
+            ?.dataset.expenseId;
+
+
+        // Get JWT Token
+
+        const token = sessionStorage.getItem('user');
+
+        if (!token) {
+
+            window.location.href = '/';
+
+            return;
+
+        }
+
+        if (!parentId) {
+
+            console.error('Expense ID not found');
+
+            return;
+
+        }
+
+
+        const config = {
+
+            headers: {
+
+                Authorization: `Bearer ${token}`
+
             }
 
-            const isEdit = document.getElementsByClassName('edit-bookmark');
+        };
 
-            const resp = await axios.get(`${host}/expense/${parentId}`, {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            });
 
-            for(let edit of isEdit) {
-                edit.disabled = true;
-            }
+        // ==========================================
+        // EDIT EXPENSE
+        // ==========================================
+
+        if (button.classList.contains('edit-bookmark')) {
+
+            const resp = await axios.get(
+
+                `${host}/expense/${parentId}`,
+
+                config
+
+            );
+
 
             const {
+
                 category: categoree,
+
                 expense: expens,
+
                 expenseId,
-                expense_disc,
+
+                expense_disc
+
             } = resp.data.data;
 
+
+            // Fill Expense Form
+
             expense.value = expens;
+
             description.value = expense_disc;
+
             category.value = categoree;
 
             id = expenseId;
 
-            submit.textContent= 'Update';
 
-            await loadContent();
-        }
+            // Update Submit Button
 
-        if(event.target.classList.contains('delete-bookmark')) {
-            let parentId = event.target.parentElement.querySelector('p').id;
-            const token = sessionStorage.getItem('user');
+            submit.textContent = 'Update Expense';
 
-            if(!token || !parentId) {
-                alert('Please Sign In then try...');
-                window.location.href = '/';
-                return ;
-            }
 
-            await axios.delete(`${host}/expense/${parentId}`, {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
+            // Automatically Scroll To Form
+
+            form.scrollIntoView({
+
+                behavior: 'smooth',
+
+                block: 'center'
+
             });
 
-            await loadContent();
+            expense.focus({
+
+                preventScroll: true
+
+            });
+
         }
 
-    } catch(error) {
-        console.log('error comes: ');
+
+        // ==========================================
+        // DELETE EXPENSE
+        // ==========================================
+
+        if (button.classList.contains('delete-bookmark')) {
+
+            await axios.delete(
+
+                `${host}/expense/${parentId}`,
+
+                config
+
+            );
+
+
+            // Reset Form If Editing Deleted Expense
+
+            if (String(id) === String(parentId)) {
+
+                id = null;
+
+                form.reset();
+
+                stopThink();
+
+                submit.textContent = 'Add Expense';
+
+            }
+
+
+            await loadContent();
+
+        }
+
+    } catch (error) {
+
+        console.error(
+
+            'Expense action failed:',
+
+            error.response?.data || error.message
+
+        );
+
+        output.textContent =
+
+            error.response?.data?.message ||
+
+            'Unable to perform this action.';
+
+        output.className = 'error';
+
     }
+
 });

@@ -1,0 +1,1968 @@
+/* ==========================================
+   GLOBAL DESIGN SYSTEM
+========================================== */
+
+:root {
+
+    --primary: #5946e5;
+
+    --primary-hover: #4330bc;
+
+    --primary-light: #f1efff;
+
+    --background: #f6f7fc;
+
+    --white: #ffffff;
+
+    --heading: #191b33;
+
+    --text: #34364c;
+
+    --muted: #60647b;
+
+    --border: #e5e6f0;
+
+    --padding: clamp(18px, 2.2vw, 28px);
+
+    --radius: 20px;
+
+    --shadow: 0 4px 16px rgba(35, 23, 90, 0.04);
+
+}
+
+
+/* ==========================================
+   GLOBAL RESET
+========================================== */
+
+* {
+
+    margin: 0;
+
+    padding: 0;
+
+    box-sizing: border-box;
+
+}
+
+body {
+
+    min-height: 100vh;
+
+    background: var(--background);
+
+    color: var(--heading);
+
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+
+    font-size: 16px;
+
+    line-height: 1.5;
+
+    font-variant-numeric: tabular-nums;
+
+    -webkit-font-smoothing: antialiased;
+
+}
+
+button,
+select {
+
+    font-family: inherit;
+
+}
+
+svg {
+
+    flex-shrink: 0;
+
+    pointer-events: none;
+
+}
+
+button {
+
+    cursor: pointer;
+
+}
+
+button:disabled {
+
+    opacity: 0.6;
+
+    cursor: not-allowed;
+
+}
+
+:focus-visible {
+
+    outline: 3px solid #7868ee;
+
+    outline-offset: 3px;
+
+}
+
+
+/* ==========================================
+   MAIN REPORT CONTAINER
+========================================== */
+
+.report-container {
+
+    width: min(1120px, 93%);
+
+    margin: 0 auto;
+
+    padding: 34px 0 105px;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 2fr)
+        minmax(0, 3fr);
+
+    gap: 22px;
+
+}
+
+.report-container > * {
+
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+
+}
+
+.report-header,
+.transaction-section,
+.report-footer {
+
+    grid-column: 1 / -1;
+
+}
+
+
+/* ==========================================
+   REPORT HEADER
+========================================== */
+
+.report-header {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 15px;
+
+    padding-bottom: 8px;
+
+}
+
+.report-icon {
+
+    width: 54px;
+
+    height: 54px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background: var(--primary);
+
+    color: var(--white);
+
+    border-radius: 16px;
+
+    box-shadow: 0 5px 14px rgba(89, 70, 229, 0.18);
+
+}
+
+.header-content {
+
+    flex: 1;
+
+    min-width: 180px;
+
+}
+
+.header-content h1 {
+
+    color: var(--heading);
+
+    font-size: clamp(24px, 3vw, 32px);
+
+    font-weight: 700;
+
+    letter-spacing: -1px;
+
+    line-height: 1.25;
+
+}
+
+.header-content p {
+
+    color: var(--muted);
+
+    font-size: 15px;
+
+    margin-top: 5px;
+
+}
+
+
+/* Report Badge */
+
+.report-badge {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 7px;
+
+    max-width: 100%;
+
+    padding: 8px 15px;
+
+    background: #ebe8ff;
+
+    color: #5035b6;
+
+    border-radius: 30px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+
+}
+
+.report-badge::before {
+
+    content: "";
+
+    width: 7px;
+
+    height: 7px;
+
+    flex-shrink: 0;
+
+    background: currentColor;
+
+    border-radius: 50%;
+
+}
+
+
+/* ==========================================
+   SUMMARY SECTION
+========================================== */
+
+.summary-container {
+
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 16px;
+
+}
+
+
+/* Common Card Styling */
+
+.summary-card,
+.breakdown-section,
+.transaction-section {
+
+    min-width: 0;
+
+    background: var(--white);
+
+    border: 1px solid var(--border);
+
+    border-radius: var(--radius);
+
+    box-shadow: var(--shadow);
+
+    padding: var(--padding);
+
+}
+
+
+/* ==========================================
+   SUMMARY CARDS
+========================================== */
+
+.summary-card {
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    min-height: 155px;
+
+    position: relative;
+
+    overflow: hidden;
+
+}
+
+.summary-card p {
+
+    color: var(--muted);
+
+    font-size: 15px;
+
+    line-height: 1.5;
+
+}
+
+.summary-card p:first-child {
+
+    color: var(--heading);
+
+    font-weight: 600;
+
+}
+
+.summary-card h2 {
+
+    font-size: clamp(28px, 3.2vw, 40px);
+
+    font-weight: 700;
+
+    line-height: 1.2;
+
+    letter-spacing: -1px;
+
+    margin: 10px 0;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* ==========================================
+   TOTAL EXPENDITURE CARD
+========================================== */
+
+.summary-card:first-child {
+
+    background:
+
+        repeating-radial-gradient(
+
+            ellipse at 115% 120%,
+
+            transparent 0 11px,
+
+            rgba(255, 255, 255, 0.10) 12px 13px
+
+        ),
+
+        linear-gradient(
+
+            118deg,
+
+            #4031c3,
+
+            #6953ed
+
+        );
+
+    color: #ffffff;
+
+    border: none;
+
+    box-shadow: 0 8px 22px rgba(89, 70, 229, 0.17);
+
+}
+
+.summary-card:first-child p {
+
+    color: #f3f1ff;
+
+}
+
+.summary-card:first-child h2 {
+
+    color: #ffffff;
+
+}
+
+#totalExpense {
+
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+
+/* ==========================================
+   TOTAL TRANSACTIONS CARD
+========================================== */
+
+.summary-card:nth-child(2) {
+
+    background: #ffffff;
+
+}
+
+#totalTransactions {
+
+    color: var(--heading);
+
+    font-weight: 700;
+
+}
+
+#totalCategories {
+
+    color: var(--muted);
+
+    font-size: 15px;
+
+}
+
+
+/* ==========================================
+   SECTION TITLE
+========================================== */
+
+.section-title {
+
+    color: var(--heading);
+
+    font-size: 21px;
+
+    font-weight: 700;
+
+    letter-spacing: -0.6px;
+
+    line-height: 1.35;
+
+}
+
+
+/* ==========================================
+   EXPENSE BREAKDOWN
+========================================== */
+
+.breakdown-section {
+
+    display: flex;
+
+    flex-direction: column;
+
+}
+
+#expenseBreakdown {
+
+    display: grid;
+
+    align-content: space-evenly;
+
+    gap: 19px;
+
+    flex: 1;
+
+    margin-top: 22px;
+
+    font-size: 15px;
+
+}
+
+#expenseBreakdown > * {
+
+    min-width: 0;
+
+}
+
+
+/* Individual Breakdown Item */
+
+.breakdown-item {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 9px;
+
+}
+
+
+/* Category Information */
+
+.breakdown-header,
+.breakdown-info,
+.category-header,
+.category-info {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 5px 12px;
+
+    margin-bottom: 7px;
+
+    font-size: 15px;
+
+    font-weight: 600;
+
+}
+
+
+/* Category Name */
+
+.breakdown-name {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 9px;
+
+    color: var(--heading);
+
+    font-weight: 600;
+
+}
+
+
+/* Category Color Dot */
+
+.category-dot {
+
+    width: 9px;
+
+    height: 9px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+}
+
+
+/* Breakdown Amount */
+
+.breakdown-amount {
+
+    color: var(--heading);
+
+    font-size: 15px;
+
+    font-weight: 600;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+
+/* Percentage */
+
+.breakdown-percentage {
+
+    color: var(--muted);
+
+    font-size: 14px;
+
+    font-weight: 500;
+
+    margin-left: 6px;
+
+}
+
+
+/* ==========================================
+   PROGRESS BARS
+========================================== */
+
+.progress-bar,
+.bar-track,
+.progress-track,
+.bar-background {
+
+    width: 100%;
+
+    height: 10px;
+
+    background: #efeff8;
+
+    border-radius: 15px;
+
+    overflow: hidden;
+
+}
+
+.progress-fill,
+.bar-fill,
+.progress-bar-fill {
+
+    height: 100%;
+
+    max-width: 100%;
+
+    background-color: var(--primary);
+
+    border-radius: inherit;
+
+    transition: width 0.5s ease;
+
+}
+
+
+/* ==========================================
+   CATEGORY COLORS
+========================================== */
+
+.food-color {
+
+    background: #f09749;
+
+}
+
+.transport-color {
+
+    background: #3599db;
+
+}
+
+.housing-color {
+
+    background: #5946e5;
+
+}
+
+.utilities-color {
+
+    background: #24ae90;
+
+}
+
+.health-color {
+
+    background: #e77696;
+
+}
+
+.entertainment-color {
+
+    background: #a855f7;
+
+}
+
+.other-color {
+
+    background: #94a3b8;
+
+}
+
+
+/* ==========================================
+   TRANSACTION HISTORY
+========================================== */
+
+.transaction-section {
+
+    padding: 0;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto;
+
+    align-items: center;
+
+}
+
+.transaction-section .section-title {
+
+    padding: var(--padding);
+
+}
+
+
+/* ==========================================
+   CATEGORY FILTER
+========================================== */
+
+.filter-container {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    margin-right: var(--padding);
+
+}
+
+#categoryFilter {
+
+    min-width: 165px;
+
+    max-width: 220px;
+
+    min-height: 45px;
+
+    padding: 11px 15px;
+
+    background: #ffffff;
+
+    color: var(--heading);
+
+    border: 1px solid #ced1e0;
+
+    border-radius: 11px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+
+        border-color 0.2s ease,
+
+        box-shadow 0.2s ease;
+
+}
+
+#categoryFilter:hover {
+
+    background: #faf9ff;
+
+    border-color: #b0a8f4;
+
+}
+
+#categoryFilter:focus {
+
+    outline: none;
+
+    border-color: var(--primary);
+
+    box-shadow: 0 0 0 4px rgba(89, 70, 229, 0.1);
+
+}
+
+#categoryFilter option {
+
+    background: #ffffff;
+
+    color: var(--heading);
+
+}
+
+
+/* ==========================================
+   TABLE CONTAINER
+========================================== */
+
+.table-container {
+
+    grid-column: 1 / -1;
+
+    max-height: 430px;
+
+    overflow: auto;
+
+    scrollbar-width: thin;
+
+    scrollbar-color: #c7c2ee transparent;
+
+}
+
+
+/* Custom Scrollbar */
+
+.table-container::-webkit-scrollbar {
+
+    width: 7px;
+
+    height: 7px;
+
+}
+
+.table-container::-webkit-scrollbar-track {
+
+    background: #f8f9fc;
+
+}
+
+.table-container::-webkit-scrollbar-thumb {
+
+    background: #c7c2ee;
+
+    border-radius: 15px;
+
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+
+    background: #a79ee9;
+
+}
+
+
+/* ==========================================
+   EXPENSE TABLE
+========================================== */
+
+.expense-table {
+
+    width: 100%;
+
+    border-spacing: 0;
+
+    table-layout: fixed;
+
+    text-align: left;
+
+}
+
+.expense-table th,
+.expense-table td {
+
+    padding: 17px 12px;
+
+    border-bottom: 1px solid var(--border);
+
+    font-size: 15px;
+
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* ==========================================
+   TABLE HEADER
+========================================== */
+
+.expense-table th {
+
+    position: sticky;
+
+    top: 0;
+
+    z-index: 2;
+
+    background: #f6f7fc;
+
+    color: #505671;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    border-top: 1px solid var(--border);
+
+}
+
+
+/* ID Column */
+
+.expense-table th:first-child {
+
+    width: 12%;
+
+}
+
+
+/* Description Column */
+
+.expense-table th:nth-child(2) {
+
+    width: 40%;
+
+}
+
+
+/* Category Column */
+
+.expense-table th:nth-child(3) {
+
+    width: 24%;
+
+}
+
+
+/* Amount Column */
+
+.expense-table th:nth-child(4) {
+
+    width: 24%;
+
+}
+
+.expense-table th:first-child,
+.expense-table td:first-child {
+
+    padding-left: var(--padding);
+
+}
+
+.expense-table th:last-child,
+.expense-table td:last-child {
+
+    text-align: right;
+
+    padding-right: var(--padding);
+
+    font-weight: 700;
+
+}
+
+
+/* ==========================================
+   TRANSACTION ROWS
+========================================== */
+
+.expense-table tbody tr {
+
+    transition: background-color 0.2s ease;
+
+}
+
+.expense-table tbody tr:hover {
+
+    background: #faf9ff;
+
+}
+
+.expense-table tbody td:first-child {
+
+    color: var(--muted);
+
+    font-size: 14px;
+
+    font-weight: 500;
+
+}
+
+.expense-table tbody td:nth-child(2) {
+
+    color: var(--heading);
+
+    font-weight: 500;
+
+}
+
+.expense-table tbody td:nth-child(3) {
+
+    color: #5240b8;
+
+    font-weight: 600;
+
+    text-transform: capitalize;
+
+}
+
+.expense-table tbody td:nth-child(4) {
+
+    color: var(--heading);
+
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+
+/* ==========================================
+   CATEGORY BADGES
+========================================== */
+
+.category-badge {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 7px;
+
+    width: fit-content;
+
+    max-width: 100%;
+
+    padding: 6px 12px;
+
+    border-radius: 8px;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+
+}
+
+.category-badge::before {
+
+    content: "";
+
+    width: 7px;
+
+    height: 7px;
+
+    flex-shrink: 0;
+
+    background: currentColor;
+
+    border-radius: 50%;
+
+}
+
+.category-food {
+
+    background: #fff3e6;
+
+    color: #a34b09;
+
+}
+
+.category-transport,
+.category-transportation {
+
+    background: #eaf3ff;
+
+    color: #1d4ed8;
+
+}
+
+.category-housing {
+
+    background: #fce7f3;
+
+    color: #9d174d;
+
+}
+
+.category-utilities {
+
+    background: #dcfce7;
+
+    color: #166534;
+
+}
+
+.category-health {
+
+    background: #fee2e2;
+
+    color: #991b1b;
+
+}
+
+.category-entertainment {
+
+    background: #ede9fe;
+
+    color: #6d28d9;
+
+}
+
+.category-other {
+
+    background: #f1f5f9;
+
+    color: #475569;
+
+}
+
+
+/* ==========================================
+   TABLE FOOTER TOTAL
+========================================== */
+
+.expense-table tfoot td {
+
+    position: sticky;
+
+    bottom: 0;
+
+    z-index: 1;
+
+    background: #f1efff;
+
+    color: #4131ad;
+
+    font-size: 16px;
+
+    font-weight: 700;
+
+    border-top: 1px solid #e2ddff;
+
+    border-bottom: none;
+
+    padding-top: 18px;
+
+    padding-bottom: 18px;
+
+}
+
+#filteredTotal {
+
+    font-size: 17px;
+
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+
+/* ==========================================
+   TRANSACTION COUNT
+========================================== */
+
+.transaction-count {
+
+    grid-column: 1 / -1;
+
+    padding: 17px var(--padding);
+
+    color: var(--muted);
+
+    font-size: 14px;
+
+    font-weight: 500;
+
+    border-top: 1px solid var(--border);
+
+}
+
+
+/* ==========================================
+   EMPTY STATE
+========================================== */
+
+.empty-state {
+
+    padding: 45px 20px;
+
+    text-align: center;
+
+    color: var(--muted);
+
+    font-size: 15px;
+
+    font-weight: 500;
+
+}
+
+.expense-table tbody td[colspan] {
+
+    padding: 45px 20px;
+
+    text-align: center;
+
+    color: var(--muted);
+
+    font-weight: 500;
+
+}
+
+
+/* ==========================================
+   REPORT FOOTER
+========================================== */
+
+.report-footer {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 14px;
+
+}
+
+.report-footer button {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 10px;
+
+    min-height: 46px;
+
+    padding: 11px 17px;
+
+    background: #ffffff;
+
+    color: var(--heading);
+
+    border: 1px solid #ced1e0;
+
+    border-radius: 11px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    transition:
+
+        background-color 0.2s ease,
+
+        border-color 0.2s ease,
+
+        box-shadow 0.2s ease;
+
+}
+
+
+/* ==========================================
+   COPY CSV BUTTON
+========================================== */
+
+.report-footer .copy-button {
+
+    color: var(--primary);
+
+    background: #ffffff;
+
+    border: 1px solid #d8d3fa;
+
+    box-shadow: var(--shadow);
+
+}
+
+.report-footer .copy-button:hover {
+
+    background: var(--primary-light);
+
+    border-color: #b0a8f4;
+
+}
+
+.report-footer .copy-button:active {
+
+    background: #e8e4ff;
+
+}
+
+
+/* ==========================================
+   STATUS MESSAGE
+========================================== */
+
+#statusMessage {
+
+    color: var(--muted);
+
+    font-size: 14px;
+
+    font-weight: 500;
+
+}
+
+#statusMessage:empty {
+
+    display: none;
+
+}
+
+#statusMessage.success {
+
+    color: #047857;
+
+    background: #ecfdf5;
+
+    padding: 10px 15px;
+
+    border-radius: 9px;
+
+}
+
+#statusMessage.error {
+
+    color: #be123c;
+
+    background: #fff1f2;
+
+    padding: 10px 15px;
+
+    border-radius: 9px;
+
+}
+
+
+/* ==========================================
+   FLOATING ACTION BUTTONS
+========================================== */
+
+.report-footer .floating-back-button,
+.report-footer .floating-print-button {
+
+    position: fixed;
+
+    bottom: calc(25px + env(safe-area-inset-bottom));
+
+    z-index: 100;
+
+    width: 54px;
+
+    height: 54px;
+
+    padding: 0;
+
+    border-radius: 50%;
+
+    box-shadow: 0 5px 20px rgba(36, 20, 86, 0.15);
+
+}
+
+
+/* Back Button */
+
+.report-footer .floating-back-button {
+
+    right: 92px;
+
+    background: #ffffff;
+
+    color: var(--primary);
+
+    border: 1px solid #e0dcfa;
+
+}
+
+.report-footer .floating-back-button:hover {
+
+    background: var(--primary-light);
+
+    border-color: #b0a8f4;
+
+}
+
+
+/* Print Button */
+
+.report-footer .floating-print-button {
+
+    right: 25px;
+
+    background: var(--primary);
+
+    color: #ffffff;
+
+    border: none;
+
+}
+
+.report-footer .floating-print-button:hover {
+
+    background: var(--primary-hover);
+
+    box-shadow: 0 7px 22px rgba(89, 70, 229, 0.25);
+
+}
+
+
+/* ==========================================
+   LAPTOP RESPONSIVENESS
+========================================== */
+
+@media screen and (max-width: 1439px) {
+
+    .report-footer .floating-back-button,
+    .report-footer .floating-print-button {
+
+        position: static;
+
+        width: 48px;
+
+        height: 48px;
+
+    }
+
+    .report-footer .floating-back-button {
+
+        margin-left: auto;
+
+    }
+
+    .report-container {
+
+        padding-bottom: 35px;
+
+    }
+
+    #statusMessage {
+
+        flex-basis: 100%;
+
+    }
+
+}
+
+
+/* ==========================================
+   TABLET RESPONSIVENESS
+========================================== */
+
+@media screen and (max-width: 850px) {
+
+    .report-container {
+
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 18px;
+
+        padding-top: 24px;
+
+    }
+
+    .summary-container {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+    .summary-card {
+
+        min-height: 155px;
+
+    }
+
+    .summary-card h2 {
+
+        font-size: 30px;
+
+    }
+
+    #expenseBreakdown {
+
+        gap: 20px;
+
+    }
+
+}
+
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+========================================== */
+
+@media screen and (max-width: 680px) {
+
+    .report-container {
+
+        width: 93%;
+
+        gap: 16px;
+
+    }
+
+    .summary-container,
+    .transaction-section {
+
+        grid-template-columns: minmax(0, 1fr);
+
+    }
+
+    .report-header {
+
+        gap: 12px;
+
+    }
+
+    .report-icon {
+
+        width: 45px;
+
+        height: 45px;
+
+        border-radius: 13px;
+
+    }
+
+    .report-icon svg {
+
+        width: 23px;
+
+        height: 23px;
+
+    }
+
+    .header-content h1 {
+
+        font-size: 25px;
+
+    }
+
+    .header-content p {
+
+        font-size: 14px;
+
+    }
+
+    .report-badge {
+
+        font-size: 13px;
+
+    }
+
+    .summary-card {
+
+        min-height: 145px;
+
+    }
+
+    .summary-card h2 {
+
+        font-size: 32px;
+
+    }
+
+    .section-title {
+
+        font-size: 19px;
+
+    }
+
+    .filter-container {
+
+        margin: 0 var(--padding) 18px;
+
+    }
+
+    #categoryFilter {
+
+        width: 100%;
+
+        max-width: none;
+
+        font-size: 16px;
+
+    }
+
+    .table-container {
+
+        max-height: 65vh;
+
+    }
+
+
+    /* ======================================
+       TRANSACTION TABLE TO MOBILE CARDS
+    ====================================== */
+
+    .expense-table,
+    .expense-table tbody,
+    .expense-table tfoot {
+
+        display: block;
+
+        width: 100%;
+
+    }
+
+    .expense-table thead {
+
+        position: absolute;
+
+        width: 1px;
+
+        height: 1px;
+
+        overflow: hidden;
+
+        clip-path: inset(50%);
+
+    }
+
+    .expense-table tbody tr {
+
+        display: grid;
+
+        grid-template-columns:
+
+            minmax(0, 1fr)
+
+            minmax(0, 1fr);
+
+        align-items: center;
+
+        gap: 10px;
+
+        padding: 18px var(--padding);
+
+        border-top: 1px solid var(--border);
+
+    }
+
+    .expense-table tbody td {
+
+        padding: 0;
+
+        border: none;
+
+    }
+
+
+    /* Transaction ID */
+
+    .expense-table tbody td:first-child {
+
+        grid-column: 1 / -1;
+
+        font-size: 13px;
+
+        color: var(--muted);
+
+    }
+
+    .expense-table tbody td:first-child:not([colspan])::before {
+
+        content: "ID #";
+
+    }
+
+
+    /* Description */
+
+    .expense-table tbody td:nth-child(2) {
+
+        grid-column: 1 / -1;
+
+        font-size: 16px;
+
+        font-weight: 600;
+
+        line-height: 1.6;
+
+    }
+
+
+    /* Category */
+
+    .expense-table tbody td:nth-child(3) {
+
+        font-size: 14px;
+
+        text-align: left;
+
+    }
+
+
+    /* Amount */
+
+    .expense-table tbody td:nth-child(4) {
+
+        font-size: 16px;
+
+        font-weight: 700;
+
+        text-align: right;
+
+    }
+
+
+    /* Total Footer */
+
+    .expense-table tfoot {
+
+        position: sticky;
+
+        bottom: 0;
+
+    }
+
+    .expense-table tfoot tr {
+
+        display: grid;
+
+        grid-template-columns: auto minmax(0, 1fr);
+
+    }
+
+    .expense-table tfoot td {
+
+        position: static;
+
+        font-size: 15px;
+
+    }
+
+    #filteredTotal {
+
+        font-size: 16px;
+
+    }
+
+    .transaction-count {
+
+        font-size: 13px;
+
+    }
+
+}
+
+
+/* ==========================================
+   SMALL MOBILE DEVICES
+========================================== */
+
+@media screen and (max-width: 400px) {
+
+    .report-header {
+
+        gap: 10px;
+
+    }
+
+    .header-content h1 {
+
+        font-size: 23px;
+
+    }
+
+    .summary-card h2 {
+
+        font-size: 28px;
+
+    }
+
+    .report-footer .copy-button {
+
+        width: 100%;
+
+        justify-content: center;
+
+    }
+
+    .report-footer .floating-back-button {
+
+        margin-left: 0;
+
+    }
+
+    .report-footer {
+
+        justify-content: space-between;
+
+    }
+
+    .breakdown-header {
+
+        font-size: 14px;
+
+    }
+
+}
+
+
+/* ==========================================
+   REDUCED MOTION
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+
+        transition: none !important;
+
+    }
+
+}
+
+
+/* ==========================================
+   PRINT AND SAVE AS PDF
+========================================== */
+
+@media print {
+
+    @page {
+
+        size: A4;
+
+        margin: 15mm;
+
+    }
+
+    body {
+
+        background: #ffffff;
+
+        color: #000000;
+
+    }
+
+    .report-container {
+
+        display: block;
+
+        width: 100%;
+
+        padding: 0;
+
+        margin: 0;
+
+    }
+
+    .report-footer,
+    .filter-container {
+
+        display: none !important;
+
+    }
+
+    .summary-container {
+
+        display: grid;
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        margin: 18px 0;
+
+    }
+
+    .summary-card,
+    .breakdown-section,
+    .transaction-section {
+
+        box-shadow: none;
+
+        border: 1px solid #d6d6d6;
+
+    }
+
+    .summary-card:first-child {
+
+        background: #ffffff;
+
+        color: #000000;
+
+        border: 1px solid #d6d6d6;
+
+    }
+
+    .summary-card:first-child p,
+    .summary-card:first-child h2 {
+
+        color: #000000;
+
+    }
+
+    .summary-card h2 {
+
+        font-size: 26px;
+
+    }
+
+    .transaction-section {
+
+        display: block;
+
+        margin-top: 20px;
+
+    }
+
+    .table-container {
+
+        max-height: none;
+
+        height: auto;
+
+        overflow: visible;
+
+    }
+
+    .expense-table {
+
+        display: table;
+
+        width: 100%;
+
+    }
+
+    .expense-table thead {
+
+        display: table-header-group;
+
+    }
+
+    .expense-table tbody {
+
+        display: table-row-group;
+
+    }
+
+    .expense-table tfoot {
+
+        display: table-row-group;
+
+    }
+
+    .expense-table th,
+    .expense-table tfoot td {
+
+        position: static;
+
+    }
+
+    .expense-table th,
+    .expense-table td {
+
+        padding: 12px 8px;
+
+        font-size: 12px;
+
+    }
+
+    .summary-card,
+    .expense-table tr,
+    #expenseBreakdown > * {
+
+        break-inside: avoid;
+
+    }
+
+    #expenseBreakdown,
+    .category-badge,
+    .progress-fill,
+    .progress-bar {
+
+        print-color-adjust: exact;
+
+        -webkit-print-color-adjust: exact;
+
+    }
+
+}

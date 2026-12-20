@@ -59,13 +59,13 @@ const startServer = async () => {
         const PORT = process.env.PORT || 5000;
 
         app.listen(PORT, () => {
-            console.log(`Server Hosted: http://13.233.160.176/:${PORT}`);
+            console.log(`Server Hosted: http://13.233.201.98/:${PORT}`);
         });
 
         // https
         //     .createServer({ key: privateKey, cert: certificate }, app)
         //     .listen(PORT, () => {
-        //         console.log(`Server Hosted: http://13.233.160.176/:${PORT}`);
+        //         console.log(`Server Hosted: http://13.233.201.98/:${PORT}`);
         //     });
 
     } catch (error) {

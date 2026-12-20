@@ -1,0 +1,900 @@
+/* ==========================================
+   GLOBAL DESIGN SYSTEM
+========================================== */
+
+:root {
+
+    --primary: #5946e5;
+
+    --primary-hover: #432fc4;
+
+    --primary-light: #efecff;
+
+    --background: #f6f7fc;
+
+    --white: #ffffff;
+
+    --heading: #191b33;
+
+    --text: #34364c;
+
+    --muted: #60647b;
+
+    --border: #e5e6f0;
+
+    --input-border: #cdd1e1;
+
+    --danger: #be123c;
+
+    --success: #047857;
+
+}
+
+
+/* ==========================================
+   GLOBAL RESET
+========================================== */
+
+* {
+
+    box-sizing: border-box;
+
+}
+
+[hidden],
+.hidden {
+
+    display: none !important;
+
+}
+
+body {
+
+    margin: 0;
+
+    min-height: 100vh;
+
+    min-height: 100svh;
+
+    display: grid;
+
+    place-items: center;
+
+    padding: 28px 16px;
+
+    background: var(--background);
+
+    color: var(--heading);
+
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+
+    font-size: 16px;
+
+    line-height: 1.5;
+
+    -webkit-font-smoothing: antialiased;
+
+}
+
+
+/* ==========================================
+   COMMON AUTHENTICATION CARD
+========================================== */
+
+main {
+
+    width: min(100%, 450px);
+
+    padding: 36px;
+
+    background: var(--white);
+
+    border: 1px solid var(--border);
+
+    border-radius: 24px;
+
+    box-shadow: 0 14px 50px rgba(41, 32, 97, 0.07);
+
+}
+
+
+/* ==========================================
+   SIGN UP / SIGN IN CARD
+========================================== */
+
+.auth-card {
+
+    width: min(100%, 980px);
+
+    display: grid;
+
+    grid-template-columns: 44% 56%;
+
+    padding: 10px;
+
+}
+
+
+/* ==========================================
+   LEFT BRAND PANEL
+========================================== */
+
+.auth-card aside {
+
+    position: relative;
+
+    overflow: hidden;
+
+    display: flex;
+
+    flex-direction: column;
+
+    padding: 36px;
+
+    border-radius: 17px;
+
+    color: #ffffff;
+
+    background:
+
+        radial-gradient(
+
+            ellipse at 95% 70%,
+
+            #8875fb,
+
+            transparent 58%
+
+        ),
+
+        linear-gradient(
+
+            145deg,
+
+            #3626a7,
+
+            #5946e5 65%,
+
+            #4b34d1
+
+        );
+
+}
+
+
+/* Decorative Background */
+
+.auth-card aside::before {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    pointer-events: none;
+
+    background:
+
+        repeating-radial-gradient(
+
+            ellipse at 130% 112%,
+
+            transparent 0 16px,
+
+            rgba(255, 255, 255, 0.10) 17px 18px
+
+        );
+
+    mask-image:
+
+        linear-gradient(
+
+            transparent 20%,
+
+            black
+
+        );
+
+}
+
+
+/* ==========================================
+   BRAND LOGO
+========================================== */
+
+.brand {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    font-size: 21px;
+
+    font-weight: 750;
+
+    letter-spacing: -0.8px;
+
+    color: #ffffff;
+
+}
+
+.brand::before {
+
+    content: "";
+
+    width: 35px;
+
+    height: 35px;
+
+    background: currentColor;
+
+    clip-path: polygon(
+
+        50% 5%,
+
+        100% 30%,
+
+        50% 55%,
+
+        0 30%,
+
+        0 40%,
+
+        50% 65%,
+
+        100% 40%,
+
+        100% 52%,
+
+        50% 77%,
+
+        0 52%,
+
+        0 62%,
+
+        50% 87%,
+
+        100% 62%,
+
+        100% 74%,
+
+        50% 99%,
+
+        0 74%,
+
+        0 30%
+
+    );
+
+}
+
+
+/* ==========================================
+   LEFT PANEL HEADING
+========================================== */
+
+.auth-card aside strong {
+
+    margin-top: 56px;
+
+    font-size: clamp(32px, 3.5vw, 43px);
+
+    font-weight: 700;
+
+    line-height: 1.1;
+
+    letter-spacing: -1.7px;
+
+}
+
+.auth-card aside p {
+
+    color: #eeeaff;
+
+    max-width: 300px;
+
+    margin: 18px 0 0;
+
+    font-size: 16px;
+
+    line-height: 1.7;
+
+}
+
+
+/* Financial Illustration */
+
+.auth-card aside img {
+
+    position: relative;
+
+    width: 110%;
+
+    height: auto;
+
+    margin: auto -5%;
+
+    display: block;
+
+    object-fit: contain;
+
+    pointer-events: none;
+
+    user-select: none;
+
+}
+
+
+/* ==========================================
+   RIGHT FORM PANEL
+========================================== */
+
+.entry {
+
+    min-width: 0;
+
+    padding: 30px clamp(24px, 5vw, 60px);
+
+}
+
+
+/* ==========================================
+   HEADINGS
+========================================== */
+
+h1 {
+
+    margin: 0;
+
+    color: var(--heading);
+
+    font-size: clamp(25px, 3vw, 30px);
+
+    font-weight: 700;
+
+    line-height: 1.25;
+
+    letter-spacing: -1px;
+
+}
+
+.intro,
+.description {
+
+    margin: 8px 0 22px;
+
+    color: var(--muted);
+
+    font-size: 15px;
+
+    line-height: 1.6;
+
+}
+
+
+/* ==========================================
+   SIGN IN / SIGN UP SWITCH
+========================================== */
+
+.mode-switch {
+
+    display: flex;
+
+    gap: 4px;
+
+    padding: 5px;
+
+    background: #f0f0f8;
+
+    border-radius: 13px;
+
+    margin-bottom: 19px;
+
+}
+
+.mode-switch button {
+
+    background: transparent;
+
+    color: #555a71;
+
+    min-height: 40px;
+
+    transition:
+
+        background-color 0.2s ease,
+
+        color 0.2s ease;
+
+}
+
+.mode-switch button:hover {
+
+    color: var(--primary);
+
+}
+
+.mode-switch button[aria-pressed="true"],
+.mode-switch button.active {
+
+    background: #ffffff;
+
+    color: #5039d4;
+
+    box-shadow: 0 2px 6px rgba(35, 23, 90, 0.08);
+
+}
+
+
+/* ==========================================
+   COMMON INPUTS AND BUTTONS
+========================================== */
+
+button,
+input,
+.back {
+
+    font: inherit;
+
+    min-height: 46px;
+
+    width: 100%;
+
+    border-radius: 10px;
+
+}
+
+button,
+.back {
+
+    cursor: pointer;
+
+    border: none;
+
+    font-size: 15px;
+
+    font-weight: 600;
+
+}
+
+
+/* ==========================================
+   FORM LABELS
+========================================== */
+
+label {
+
+    display: block;
+
+    color: var(--heading);
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    margin: 14px 0 6px;
+
+}
+
+
+/* ==========================================
+   INPUT FIELDS
+========================================== */
+
+input {
+
+    display: block;
+
+    min-width: 0;
+
+    padding: 12px 14px;
+
+    color: var(--heading);
+
+    background: #ffffff;
+
+    border: 1px solid var(--input-border);
+
+    font-size: 16px;
+
+    transition:
+
+        border-color 0.2s ease,
+
+        box-shadow 0.2s ease;
+
+}
+
+input::placeholder {
+
+    color: #70748a;
+
+    opacity: 1;
+
+    font-weight: 400;
+
+}
+
+input:hover {
+
+    border-color: #aaa1ec;
+
+}
+
+input:focus {
+
+    outline: none;
+
+    border-color: var(--primary);
+
+    box-shadow: 0 0 0 4px rgba(89, 70, 229, 0.10);
+
+}
+
+
+/* Keyboard Accessibility */
+
+button:focus-visible,
+a:focus-visible {
+
+    outline: 3px solid #7966ec;
+
+    outline-offset: 3px;
+
+}
+
+
+/* ==========================================
+   SUBMIT BUTTONS
+========================================== */
+
+button[type="submit"] {
+
+    margin-top: 22px;
+
+    background: var(--primary);
+
+    color: #ffffff;
+
+    min-height: 49px;
+
+    padding: 13px 18px;
+
+    font-size: 15px;
+
+    font-weight: 600;
+
+    box-shadow: 0 4px 10px rgba(89, 70, 229, 0.16);
+
+    transition:
+
+        background-color 0.2s ease,
+
+        box-shadow 0.2s ease;
+
+}
+
+button[type="submit"]:hover:not(:disabled) {
+
+    background: var(--primary-hover);
+
+    box-shadow: 0 6px 15px rgba(89, 70, 229, 0.22);
+
+}
+
+button[type="submit"]:active:not(:disabled) {
+
+    background: #3827ae;
+
+}
+
+button:disabled {
+
+    opacity: 0.6;
+
+    cursor: wait;
+
+}
+
+
+/* ==========================================
+   FORGOT PASSWORD AND BACK LINKS
+========================================== */
+
+.forgot-password,
+.back {
+
+    display: block;
+
+    text-decoration: none;
+
+    color: #513bcc;
+
+    text-align: center;
+
+    background: transparent;
+
+    margin-top: 10px;
+
+    padding: 12px 0;
+
+}
+
+.forgot-password:hover,
+.back:hover {
+
+    text-decoration: underline;
+
+}
+
+
+/* ==========================================
+   SUCCESS AND ERROR MESSAGES
+========================================== */
+
+#output,
+#message {
+
+    display: block;
+
+    text-align: center;
+
+    margin: 12px 0 0;
+
+    font-size: 14px;
+
+    font-weight: 500;
+
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+
+}
+
+#output:empty,
+#message:empty {
+
+    display: none;
+
+}
+
+#output.error,
+#message.error {
+
+    padding: 12px 15px;
+
+    color: #be123c;
+
+    background: #fff1f2;
+
+    border: 1px solid #fecdd3;
+
+    border-radius: 10px;
+
+}
+
+#output.success,
+#message.success {
+
+    padding: 12px 15px;
+
+    color: #047857;
+
+    background: #ecfdf5;
+
+    border: 1px solid #a7f3d0;
+
+    border-radius: 10px;
+
+}
+
+
+/* ==========================================
+   EMAIL AND PASSWORD ICONS
+========================================== */
+
+.icon {
+
+    display: grid;
+
+    place-items: center;
+
+    width: 54px;
+
+    height: 54px;
+
+    border-radius: 16px;
+
+    background: var(--primary-light);
+
+    color: var(--primary);
+
+    margin-bottom: 22px;
+
+}
+
+.icon svg {
+
+    width: 27px;
+
+    height: 27px;
+
+    fill: none;
+
+    stroke: currentColor;
+
+    stroke-width: 1.8;
+
+    stroke-linejoin: round;
+
+    stroke-linecap: round;
+
+}
+
+
+/* ==========================================
+   TABLET RESPONSIVENESS
+========================================== */
+
+@media (max-width: 780px) {
+
+    .auth-card {
+
+        max-width: 480px;
+
+        display: block;
+
+    }
+
+    .auth-card aside {
+
+        padding: 16px 20px;
+
+    }
+
+    .auth-card aside strong,
+    .auth-card aside p,
+    .auth-card aside img {
+
+        display: none;
+
+    }
+
+    .entry {
+
+        padding: 25px 15px 10px;
+
+    }
+
+    main {
+
+        padding: 26px 20px;
+
+    }
+
+    .brand {
+
+        font-size: 20px;
+
+    }
+
+    .brand::before {
+
+        width: 30px;
+
+        height: 30px;
+
+    }
+
+}
+
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+========================================== */
+
+@media (max-width: 480px) {
+
+    body {
+
+        padding: 18px 12px;
+
+    }
+
+    main {
+
+        border-radius: 19px;
+
+    }
+
+    .auth-card {
+
+        padding: 8px;
+
+    }
+
+    .auth-card aside {
+
+        border-radius: 13px;
+
+    }
+
+    .entry {
+
+        padding: 24px 13px 10px;
+
+    }
+
+    h1 {
+
+        font-size: 25px;
+
+    }
+
+    .intro,
+    .description {
+
+        font-size: 14px;
+
+    }
+
+    input {
+
+        font-size: 16px;
+
+    }
+
+    .icon {
+
+        width: 48px;
+
+        height: 48px;
+
+    }
+
+}
+
+
+/* ==========================================
+   SMALL MOBILE DEVICES
+========================================== */
+
+@media (max-width: 400px) {
+
+    body {
+
+        padding: 12px 9px;
+
+    }
+
+    .entry {
+
+        padding-inline: 9px;
+
+    }
+
+    h1 {
+
+        font-size: 23px;
+
+    }
+
+}
+
+
+/* ==========================================
+   REDUCED MOTION
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+
+        transition: none !important;
+
+    }
+
+}

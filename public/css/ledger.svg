@@ -1,0 +1,294 @@
+<svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 380 310"
+>
+
+    <!-- ================= DEFINITIONS ================= -->
+
+    <defs>
+
+        <!-- Expense Report Gradient -->
+
+        <linearGradient id="paper" x2="1" y2="1">
+
+            <stop stop-color="#ffffff"/>
+
+            <stop offset="1" stop-color="#eeebff"/>
+
+        </linearGradient>
+
+
+        <!-- Credit Card Gradient -->
+
+        <linearGradient id="card" x2="1" y2="1">
+
+            <stop stop-color="#302382"/>
+
+            <stop offset="1" stop-color="#1a1552"/>
+
+        </linearGradient>
+
+
+        <!-- Rupee Coin Gradient -->
+
+        <linearGradient id="coin" x2=".3" y2="1">
+
+            <stop stop-color="#fff6be"/>
+
+            <stop offset="1" stop-color="#fbbb4c"/>
+
+        </linearGradient>
+
+
+        <!-- Shadow -->
+
+        <filter
+            id="shadow"
+            x="-.5"
+            y="-.5"
+            width="2"
+            height="2"
+        >
+
+            <feDropShadow
+                dx="1"
+                dy="13"
+                stdDeviation="11"
+                flood-color="#221067"
+                flood-opacity=".32"
+            />
+
+        </filter>
+
+
+        <!-- Decorative Star -->
+
+        <path
+            id="spark"
+            d="M0-13Q1 0 12 0 1 1 0 13-1 1-12 0-1 0 0-13"
+            fill="#ffffff"
+        />
+
+    </defs>
+
+
+    <!-- ================= DECORATIVE STARS ================= -->
+
+    <use href="#spark" x="62" y="76"/>
+
+    <use href="#spark" x="328" y="193"/>
+
+
+    <!-- ================= EXPENSE REPORT ================= -->
+
+    <g
+        transform="translate(135 25) rotate(10 87 105)"
+        filter="url(#shadow)"
+    >
+
+        <!-- Paper -->
+
+        <rect
+            width="175"
+            height="218"
+            rx="18"
+            fill="url(#paper)"
+        />
+
+
+        <!-- Circular Expense Chart -->
+
+        <g
+            transform="translate(87 71) rotate(-90)"
+            fill="none"
+            stroke-width="18"
+        >
+
+            <!-- Purple Section -->
+
+            <circle
+                r="39"
+                stroke="#6650e8"
+            />
+
+            <!-- Green Section -->
+
+            <circle
+                r="39"
+                stroke="#38caae"
+                stroke-dasharray="73 200"
+            />
+
+            <!-- Orange Section -->
+
+            <circle
+                r="39"
+                stroke="#ffbe5d"
+                stroke-dasharray="33 230"
+                stroke-dashoffset="-75"
+            />
+
+        </g>
+
+
+        <!-- Report Lines -->
+
+        <g
+            stroke="#d1ccec"
+            stroke-width="8"
+            stroke-linecap="round"
+        >
+
+            <path d="M23 144h127"/>
+
+            <path d="M23 163h100"/>
+
+            <path d="M23 182h115"/>
+
+        </g>
+
+    </g>
+
+
+    <!-- ================= CREDIT CARD ================= -->
+
+    <g
+        transform="translate(35 133) rotate(-12 99 61)"
+        filter="url(#shadow)"
+    >
+
+        <!-- Card Background -->
+
+        <rect
+            width="202"
+            height="123"
+            rx="17"
+            fill="url(#card)"
+        />
+
+
+        <!-- Decorative Card Lines -->
+
+        <path
+            d="
+                M92 123Q120 52 202 38
+                M109 123Q130 66 202 52
+                M126 123Q150 72 202 66
+                M143 123Q165 90 202 80
+            "
+            fill="none"
+            stroke="#7265ed"
+            stroke-opacity=".45"
+        />
+
+
+        <!-- Card Chip -->
+
+        <rect
+            x="19"
+            y="21"
+            width="32"
+            height="24"
+            rx="5"
+            fill="url(#coin)"
+        />
+
+        <path
+            d="M19 33h32M35 21v24"
+            stroke="#d69e48"
+        />
+
+
+        <!-- Card Symbol -->
+
+        <circle
+            cx="160"
+            cy="32"
+            r="12"
+            fill="#b8a8ff"
+        />
+
+        <circle
+            cx="174"
+            cy="32"
+            r="12"
+            fill="#8e72f8"
+            opacity=".8"
+        />
+
+
+        <!-- Card Number -->
+
+        <path
+            d="M23 80h67"
+            stroke="#ffffff"
+            stroke-width="6"
+            stroke-linecap="round"
+            stroke-dasharray="1 10"
+        />
+
+
+        <!-- Card Holder Line -->
+
+        <path
+            d="M23 100h54"
+            stroke="#938ad0"
+            stroke-width="5"
+            stroke-linecap="round"
+        />
+
+    </g>
+
+
+    <!-- ================= INDIAN RUPEE COIN ================= -->
+
+    <g
+        transform="translate(278 233) rotate(12)"
+        filter="url(#shadow)"
+    >
+
+        <!-- Coin Shadow -->
+
+        <circle
+            cy="5"
+            r="39"
+            fill="#d78e35"
+        />
+
+        <!-- Coin Background -->
+
+        <circle
+            r="39"
+            fill="url(#coin)"
+        />
+
+        <!-- Coin Border -->
+
+        <circle
+            r="32"
+            stroke="#e7aa45"
+            stroke-width="2"
+            fill="none"
+        />
+
+        <!-- Indian Rupee Symbol -->
+
+        <path
+            d="
+                M-12-16h24
+                m-24 9h24
+                M-7-16
+                C8-16 9 3-8 3
+                h-3
+                L6 19
+            "
+            stroke="#aa611a"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="4"
+            fill="none"
+        />
+
+    </g>
+
+</svg>

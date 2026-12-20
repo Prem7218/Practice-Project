@@ -16,20 +16,186 @@ const copyButtonText = document.getElementById('copyButtonText');
 const reportBadge = document.getElementById('reportBadge');
 const statusMessage = document.getElementById('statusMessage');
 
-const categoryColors = {
-
-    Food: '#16a34a',
-    Housing: '#0891b2',
-    Utilities: '#2563eb',
-    Health: '#dc2626',
-    Entertainment: '#9333ea',
-    Transportation: '#d97706',
-    Other: '#64748b'
-
-};
-
 let expenses = [];
 let filteredExpenses = [];
+
+function normalizeCategory(value) {
+
+    const category = String(value || 'other')
+        .trim()
+        .toLowerCase();
+
+    if (category === 'transport') {
+
+        return 'Transportation';
+
+    }
+
+    return category.charAt(0).toUpperCase()
+        + category.slice(1);
+
+}
+
+function renderExpenseBreakdown(data) {
+
+    // Category Colors
+
+    const colors = {
+
+        Food: '#f09749',
+
+        Transportation: '#3599db',
+
+        Housing: '#5946e5',
+
+        Utilities: '#24ae90',
+
+        Health: '#e77696',
+
+        Entertainment: '#a855f7',
+
+        Other: '#94a3b8'
+
+    };
+
+
+    // Calculate Total
+
+    const total = calculateTotal(data);
+
+
+    // Sort Categories By Highest Expense
+
+    const groups = Object.entries(
+
+        getCategoryTotals(data)
+
+    ).sort((a, b) => b[1] - a[1]);
+
+
+    expenseBreakdown.replaceChildren();
+
+
+    // Empty State
+
+    if (!groups.length) {
+
+        expenseBreakdown.textContent =
+            'No expense data available.';
+
+        return;
+
+    }
+
+
+    // Generate Progress Bars
+
+    for (const [category, amount] of groups) {
+
+        const percentage = total > 0
+
+            ? (amount / total) * 100
+
+            : 0;
+
+
+        const color = Object.hasOwn(colors, category)
+
+            ? colors[category]
+
+            : colors.Other;
+
+
+        // Main Item
+
+        const item = document.createElement('div');
+
+        item.className = 'breakdown-item';
+
+
+        // Header
+
+        const header = document.createElement('div');
+
+        header.className = 'breakdown-header';
+
+
+        // Category Name
+
+        const name = document.createElement('span');
+
+        name.className = 'breakdown-name';
+
+
+        // Category Dot
+
+        const dot = document.createElement('span');
+
+        dot.className = 'category-dot';
+
+        dot.style.backgroundColor = color;
+
+
+        name.append(dot, category);
+
+
+        // Category Amount
+
+        const price = document.createElement('span');
+
+        price.className = 'breakdown-amount';
+
+        price.textContent = formatCurrency(amount);
+
+
+        // Percentage
+
+        const share = document.createElement('span');
+
+        share.className = 'breakdown-percentage';
+
+        share.textContent =
+
+            ` · ${percentage.toFixed(1)}%`;
+
+
+        price.appendChild(share);
+
+        header.append(name, price);
+
+
+        // Progress Track
+
+        const track = document.createElement('div');
+
+        track.className = 'progress-bar';
+
+        track.setAttribute('aria-hidden', 'true');
+
+
+        // Progress Fill
+
+        const fill = document.createElement('div');
+
+        fill.className = 'progress-fill';
+
+        fill.style.width = `${percentage}%`;
+
+        fill.style.backgroundColor = color;
+
+
+        track.appendChild(fill);
+
+
+        // Append Elements
+
+        item.append(header, track);
+
+        expenseBreakdown.appendChild(item);
+
+    }
+
+}
 
 async function loadReport(filename) {
 
@@ -101,11 +267,15 @@ function formatCurrency(amount) {
     return Number(amount).toLocaleString('en-IN', {
 
         style: 'currency',
+
         currency: 'INR',
-        minimumFractionDigits: 0,
+
+        minimumFractionDigits: 2,
+
         maximumFractionDigits: 2
 
     });
+
 }
 
 
@@ -165,99 +335,41 @@ function renderSummary() {
 }
 
 
-/* Render Category Breakdown */
-
-function renderBreakdown() {
-
-    expenseBreakdown.innerHTML = '';
-
-    const total = calculateTotal(expenses);
-
-    const categories = getCategoryTotals(expenses);
-
-    const sortedCategories = Object.entries(categories)
-        .sort((a, b) => b[1] - a[1]);
-
-    if(sortedCategories.length === 0) {
-
-        expenseBreakdown.textContent = 'No expense data available.';
-
-        return;
-
-    }
-
-    sortedCategories.forEach(([category, amount]) => {
-
-        const percentage = total > 0
-            ? (amount / total) * 100
-            : 0;
-
-        const item = document.createElement('div');
-        item.className = 'category-item';
-
-
-        const info = document.createElement('div');
-        info.className = 'category-info';
-
-
-        const name = document.createElement('span');
-        name.textContent = category;
-
-
-        const price = document.createElement('span');
-        price.className = 'category-amount';
-        price.textContent = formatCurrency(amount);
-
-
-        const track = document.createElement('div');
-        track.className = 'progress-track';
-
-
-        const bar = document.createElement('div');
-        bar.className = 'progress-bar';
-
-        bar.style.width =
-            `${Math.max(0, Math.min(100, percentage))}%`;
-
-        bar.style.backgroundColor =
-            Object.hasOwn(categoryColors, category)
-                ? categoryColors[category]
-                : '#64748b';
-
-        bar.title = `${percentage.toFixed(2)}%`;
-
-
-        info.appendChild(name);
-        info.appendChild(price);
-
-        track.appendChild(bar);
-
-        item.appendChild(info);
-        item.appendChild(track);
-
-        expenseBreakdown.appendChild(item);
-
-    });
-
-}
-
-
 /* Render Category Filter */
 
 function renderCategoryFilter() {
 
-    categoryFilter.innerHTML =
-        '<option value="All">All</option>';
+    categoryFilter.replaceChildren();
+
+
+    // Default Option
+
+    const defaultOption = document.createElement('option');
+
+    defaultOption.value = 'All';
+
+    defaultOption.textContent = 'All categories';
+
+    categoryFilter.appendChild(defaultOption);
+
+
+    // Get Unique Categories
 
     const categories = Object.keys(
+
         getCategoryTotals(expenses)
-    );
+
+    ).sort();
+
+
+    // Generate Dropdown Options
 
     categories.forEach(category => {
 
         const option = document.createElement('option');
 
         option.value = category;
+
         option.textContent = category;
 
         categoryFilter.appendChild(option);
@@ -273,24 +385,77 @@ function createRow(item) {
 
     const tr = document.createElement('tr');
 
-    const values = [
 
-        item.expenseId,
-        item.expense_disc,
-        item.category || 'Other',
-        formatCurrency(item.expense)
+    // ==========================================
+    // COLUMN 1 - EXPENSE ID
+    // ==========================================
 
-    ];
+    const idTd = document.createElement('td');
 
-    values.forEach(value => {
+    idTd.textContent = item.expenseId ?? '';
 
-        const td = document.createElement('td');
 
-        td.textContent = value ?? '';
+    // ==========================================
+    // COLUMN 2 - DESCRIPTION
+    // ==========================================
 
-        tr.appendChild(td);
+    const descriptionTd = document.createElement('td');
 
-    });
+    descriptionTd.textContent =
+        item.expense_disc || 'No description';
+
+
+    // ==========================================
+    // COLUMN 3 - CATEGORY
+    // ==========================================
+
+    const categoryTd = document.createElement('td');
+
+    const categoryBadge = document.createElement('span');
+
+
+    const categoryName = normalizeCategory(item.category);
+
+
+    const categoryClass = categoryName
+        .toLowerCase()
+        .replace(/[^a-z]/g, '');
+
+
+    categoryBadge.className =
+
+        `category-badge category-${categoryClass}`;
+
+
+    categoryBadge.textContent = categoryName;
+
+
+    categoryTd.appendChild(categoryBadge);
+
+
+    // ==========================================
+    // COLUMN 4 - AMOUNT
+    // ==========================================
+
+    const amountTd = document.createElement('td');
+
+    amountTd.textContent = formatCurrency(item.expense);
+
+
+    // Append All Columns
+
+    tr.append(
+
+        idTd,
+
+        descriptionTd,
+
+        categoryTd,
+
+        amountTd
+
+    );
+
 
     return tr;
 
@@ -301,44 +466,82 @@ function createRow(item) {
 
 function renderTable(data) {
 
-    expenseTableBody.innerHTML = '';
+    expenseTableBody.replaceChildren();
 
-    if(data.length === 0) {
+
+    // Empty State
+
+    if (data.length === 0) {
 
         const tr = document.createElement('tr');
 
         const td = document.createElement('td');
 
         td.colSpan = 4;
-        td.className = 'empty-message';
-        td.textContent = 'No transactions found';
+
+        td.className = 'empty-state';
+
+        td.textContent = 'No transactions found.';
 
         tr.appendChild(td);
 
         expenseTableBody.appendChild(tr);
 
-    } else {
+    }
+
+    else {
+
+        const fragment = document.createDocumentFragment();
+
 
         data.forEach(item => {
 
-            expenseTableBody.appendChild(
+            fragment.appendChild(
+
                 createRow(item)
+
             );
 
         });
 
+
+        expenseTableBody.appendChild(fragment);
+
     }
 
+
+    // Update Filtered Total
+
     filteredTotal.textContent =
+
         formatCurrency(calculateTotal(data));
 
+
+    // Update Transaction Count
+
     transactionCount.textContent =
+
         `Showing ${data.length} of ${expenses.length} transactions`;
+
+
+    // Disable Copy When Empty
 
     copyReport.disabled = data.length === 0;
 
-}
 
+    // Reset Scroll Position After Filtering
+
+    const tableContainer = document.querySelector(
+        '.table-container'
+    );
+
+    if (tableContainer) {
+
+        tableContainer.scrollTop = 0;
+
+    }
+
+}
 
 /* Filter Expenses By Category */
 
@@ -482,37 +685,63 @@ copyReport.addEventListener('click', async () => {
 
 function renderReport(data) {
 
-    if(!Array.isArray(data)) {
+    // Validate Data
+
+    if (!Array.isArray(data)) {
 
         throw new Error('Invalid expense data');
 
     }
 
+
+    // Normalize Expense Records
+
     expenses = data.map(item => {
 
         const amount = Number(item.expense);
 
-        if(!Number.isFinite(amount) || amount < 0) {
+
+        if (!Number.isFinite(amount) || amount < 0) {
 
             throw new Error('Invalid expense amount');
 
         }
 
+
         return {
+
             ...item,
+
             expense: amount,
-            category: item.category || 'Other'
+
+            category: normalizeCategory(item.category)
+
         };
 
     });
 
+
+    // Store Filtered Expenses
+
     filteredExpenses = [...expenses];
+
+
+    // Render Summary Cards
 
     renderSummary();
 
-    renderBreakdown();
+
+    // Render New Colored Progress Bars
+
+    renderExpenseBreakdown(expenses);
+
+
+    // Render Category Dropdown
 
     renderCategoryFilter();
+
+
+    // Render Transaction History
 
     renderTable(filteredExpenses);
 

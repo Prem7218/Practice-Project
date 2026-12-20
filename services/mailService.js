@@ -30,7 +30,7 @@ const forgetPasswordRequest =async (email, res) => {
             isactive: true
         });
 
-        const resetUrl = `http://13.233.160.176/forget/resetpassword/${id}`;
+        const resetUrl = `http://13.233.201.98/forget/resetpassword/${id}`;
 
         try {
             await sendMail({
