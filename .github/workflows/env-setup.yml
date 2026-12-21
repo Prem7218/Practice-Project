@@ -1,0 +1,39 @@
+name: Environment Setup
+
+on:
+  push:
+    branches:
+      - AWS
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Create .env file
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+        run: |
+          if [ -z "$ENV_FILE" ]; then
+            echo "ENV_FILE secret is missing"
+            exit 1
+          fi
+
+          umask 077
+          printf '%s\n' "$ENV_FILE" > .env
+
+      - name: Verify .env file
+        run: |
+          if [ -s .env ]; then
+            echo ".env file created successfully"
+          else
+            echo ".env file creation failed"
+            exit 1
+          fi
