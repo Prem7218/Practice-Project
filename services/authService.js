@@ -7,7 +7,18 @@ const { sendErrorResp, sendSuccessResp } = require("../utils/response");
 
 // Helper to issue both access and refresh tokens consistently
 const setAuthCookies = (res, user) => {
-  const payload = { userId: user.id, email: user.email };
+  const userId = user.userId;
+
+  // Validate before generating tokens
+
+  if (!Number.isSafeInteger(userId) || userId <= 0) {
+      throw new Error('Invalid user ID during token generation');
+  }
+
+  const payload = {
+      userId,
+      email: user.email
+  };
 
   const accessToken = jwt.sign(payload, process.env.JWT_SECRET, {
     expiresIn: "15m",
@@ -48,7 +59,6 @@ const registerUser = async (res, { name, password, email, phone }) => {
       pass: encryptedPass,
       email,
       phone,
-      isOnline: true
     });
 
     setAuthCookies(res, newUser);

@@ -1,47 +1,219 @@
+
 const { AuthCheck } = require('../../models/relations/relationModels');
 const { sendErrorResp } = require('../../utils/response');
 const jwt = require('jsonwebtoken');
 
-const authUserDetails = async (token, req, res, next) => {
-  try {
-    if (!token) {
-      return sendErrorResp(res, 401, 'Authentication token is required');
-    }
 
-    // Remove Bearer prefix if token came from Authorization header
-    const cleanToken = token.replace(/^Bearer\s+/i, '');
+// Generate new access token
 
-    // Verify JWT
-    const decoded = jwt.verify(cleanToken, process.env.JWT_SECRET);
+const generateAccessToken = (res, user) => {
 
-    // Fetch user (supports either userId as primary key or email lookup)
-    const user = decoded.userId
-      ? await AuthCheck.findByPk(decoded.userId, { attributes: { exclude: ['pass'] } })
-      : await AuthCheck.findOne({ where: { email: decoded.email }, attributes: { exclude: ['pass'] } });
+    const payload = {
+        userId: user.userId,
+        email: user.email
+    };
 
-    if (!user) {
-      return sendErrorResp(res, 401, 'User not found');
-    }
+    const accessToken = jwt.sign(
+        payload,
+        process.env.JWT_SECRET,
+        {
+            expiresIn: '15m'
+        }
+    );
 
-    req.user = user;
-    next();
-  } catch (error) {
-    if (error.name === 'TokenExpiredError') {
-      return sendErrorResp(res, 401, 'Token expired');
-    }
-    if (error.name === 'JsonWebTokenError') {
-      return sendErrorResp(res, 401, 'Invalid token');
-    }
+    res.cookie('token', accessToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 15 * 60 * 1000
+    });
 
-    console.error('Auth Middleware Error:', error);
-    return sendErrorResp(res, 500, 'Internal Server Error');
-  }
 };
+
+function verify(token, secret) {
+
+    return jwt.verify(
+        token,
+        secret,
+        { algorithms: ['HS256'] }
+    );
+}
+
+// Authenticate user details
 
 const authenticateUser = async (req, res, next) => {
-  // Check HTTP-only cookie first, then fallback to Authorization header
-  const token = req.cookies?.token || req.header('Authorization');
-  return authUserDetails(token, req, res, next);
+
+    const token = req.cookies?.token;
+    const refreshToken = req.cookies?.refreshToken;
+    const authorization = req.header('Authorization');
+
+    const isLoginPage =
+        req.method === 'GET'
+        && req.baseUrl === ''
+        && req.path === '/';
+
+    // Handle unauthenticated users
+
+    const unauthorized = () => {
+
+        if (isLoginPage) {
+            return next();
+        }
+
+        return sendErrorResp(
+            res,
+            401,
+            'Session expired. Please login again'
+        );
+
+    };
+
+    let shouldRefresh = false;
+
+    try {
+
+        let decoded = null;
+
+        // Step 1: Verify access token
+
+        if (token) {
+
+            try {
+                decoded = verify(
+                    token,
+                    process.env.JWT_SECRET
+                );
+
+            } catch (error) {
+
+                if (error.name !== 'TokenExpiredError') {
+                    return unauthorized();
+                }
+
+                // Access token expired
+                shouldRefresh = true;
+            }
+
+        } 
+
+        // Step 2: Bearer token authentication
+
+        else if(authorization) {
+            // Bearer token authentication
+
+            const match = authorization.match(/^Bearer\s+(\S+)$/i);
+
+            if (!match) {
+                return unauthorized();
+            }
+
+            decoded = verify(
+                match[1],
+                process.env.JWT_SECRET
+            );
+        }
+
+        // Step 3: Access token missing
+
+        else {
+
+            shouldRefresh = true;
+
+        }
+
+
+        // Step 4: Verify refresh token
+
+        if (shouldRefresh) {
+
+            if (!refreshToken) {
+                return unauthorized();
+            }
+
+            decoded = verify(
+                refreshToken,
+                process.env.JWT_REFRESH_SECRET
+            );
+        }
+
+
+        // Step 5: Validate decoded details
+
+        if (
+            !Number.isSafeInteger(decoded?.userId)
+            || decoded.userId <= 0
+            || typeof decoded.email !== 'string'
+            || !decoded.email.trim()
+        ) {
+            return unauthorized();
+        }
+
+
+        // Step 6: Fetch user from database
+
+        const user = await AuthCheck.findByPk(
+            decoded.userId,
+            {
+                attributes: {
+                    exclude: ['pass']
+                }
+            }
+        );
+
+        if (!user) {
+            return unauthorized();
+        }
+
+
+        // Step 7: Generate new access token if required
+
+        if (shouldRefresh) {
+            generateAccessToken(res, user);
+            console.log('Access token refreshed successfully');
+        }
+
+
+        // Step 8: Attach authenticated user
+
+        req.user = user;
+        return next();
+
+    } catch (error) {
+
+        if (
+            error.name === 'TokenExpiredError'
+            || error.name === 'JsonWebTokenError'
+            || error.name === 'NotBeforeError'
+        ) {
+
+            if (shouldRefresh) {
+
+                res.clearCookie('token', {
+                    path: '/'
+                });
+
+                res.clearCookie('refreshToken', {
+                    path: '/'
+                });
+
+            }
+
+            return unauthorized();
+        }
+
+        console.error(
+            'Authentication Error:',
+            error.message
+        );
+
+        return sendErrorResp(
+            res,
+            500,
+            'Internal Server Error'
+        );
+    }
 };
+
 
 module.exports = authenticateUser;

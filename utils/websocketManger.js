@@ -1,15 +1,11 @@
+const { AuthCheck } = require('../models/relations/relationModels');
 const jwt = require('jsonwebtoken');
 const { Server } = require('socket.io');
 const cookieParser = require('cookie-parser');
 
-const {
-    AuthCheck 
-} = require('../models/relations/relationModels');
-
 const parseCookies = cookieParser();
 
 let io = null;
-
 const presenceQueue = new Map();
 
 // Update online/offline status sequentially
@@ -24,7 +20,6 @@ function updatePresence(userId) {
         .then(async () => {
 
             const isOnline = isUserOnline(userId);
-
             const data = { isOnline };
 
             if (!isOnline) {
@@ -90,41 +85,17 @@ function initializeWebSocket(server) {
                 // Validate email
 
                 if (
-                    typeof decoded.email !== 'string' ||
-                    !decoded.email.trim()
+                    typeof decoded.email !== 'string'
+                    || !decoded.email.trim() 
+                    || !Number.isSafeInteger(decoded.userId) 
+                    || decoded.userId <= 0
                 ) {
-                    throw new Error('Invalid email');
-                }
-
-                // Fetch user from database
-
-                user = await AuthCheck.findOne({
-
-                    where: {
-                        email: decoded.email
-                    },
-
-                    attributes: ['userId'],
-                    raw: true
-
-                });
-
-                if (!user) {
-                    throw new Error('User not found');
-                }
-
-                const userId = Number(user.userId);
-
-                if (
-                    !Number.isSafeInteger(userId) ||
-                    userId <= 0
-                ) {
-                    throw new Error('Invalid User ID');
+                    throw new Error('Invalid User ID OR Email Details...');
                 }
 
                 // Store authenticated user ID
 
-                socket.data.userId = userId;
+                socket.data.userId = decoded.userId;
 
                 next();
 
@@ -166,19 +137,8 @@ function initializeWebSocket(server) {
                 // Only mark offline if all sockets disconnected
 
                 if (!isUserOnline(userId)) {
-
                     await updatePresence(userId);
-
                 }
-
-                console.log('User Disconnected:', userId);
-
-                console.log('Reason:', reason);
-
-                console.log(
-                    'Total Connections:',
-                    io.sockets.sockets.size
-                );
 
             } catch (error) {
 
@@ -213,15 +173,6 @@ function initializeWebSocket(server) {
             });
         }
 
-        console.log('User Connected:', userId);
-
-        console.log('Socket ID:', socket.id);
-
-        console.log(
-            'Total Connections:',
-            io.sockets.sockets.size
-        );
-
         // Connection confirmation
 
         socket.emit('connection-success', {
@@ -245,10 +196,6 @@ function sendToUser(userId, data) {
         data.type,
         data.data
     );
-
-    console.log('Event:', data.type);
-    console.log('Target User:', userId);
-
 }
 
 function isUserOnline(userId) {

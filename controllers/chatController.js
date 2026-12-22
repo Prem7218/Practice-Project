@@ -3,13 +3,13 @@ const { sendErrorResp } = require("../utils/response");
 
 const chatService = require('../services/chatService');
 
-const getAllUsers = async (req, res) => {
+const getUsers = async (req, res) => {
   const currentUserId = req.user.userId;
 
   return await chatService.allUsers(currentUserId, res);
 }
 
-const chatWithUser = (req, res) => {
+const getChatWindow = (req, res) => {
   return res.sendFile(path.join(__dirname, '..', 'views', 'chatWindow.html'));
 }
 
@@ -147,9 +147,9 @@ const getMessages = async (req, res) => {
 };
 
 module.exports = {
-  chatWithUser,
+  getChatWindow,
   sendMessage,
   getMessages,
-  getAllUsers,
+  getUsers,
   markMessagesAsRead
 };

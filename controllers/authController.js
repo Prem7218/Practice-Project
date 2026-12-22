@@ -6,7 +6,16 @@ const { sendErrorResp, validateEmail, validatePassword, validateName, validatePh
 const errors = {};
 
 const loadPage = (req, res) => {
-  return res.sendFile(path.join(__dirname, '..', 'views', 'authPage.html'));
+  // Already authenticated
+
+  if (req.user) {
+      return res.redirect('/chat/chatWindow');
+  }
+
+  // New user or expired session
+  return res.sendFile(
+    path.join(__dirname, '..', 'views', 'authPage.html')
+  );
 }
 
 const signIn = (req, res) => {
