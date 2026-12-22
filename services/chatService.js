@@ -5,7 +5,7 @@ const { Op } = require('sequelize');
 const {
     sendToUser,
     isUserOnline
-} = require('../utils/websocketManger');
+} = require('../socket_io/index');
 
 async function markMessagesAsRead(
     senderId,

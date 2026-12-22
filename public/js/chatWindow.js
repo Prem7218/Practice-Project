@@ -1,5 +1,11 @@
 "use strict";
 
+import initializeSocketHandlers from './handlers/index.js';
+
+const socket = io({
+    autoConnect: false
+});
+
 const chatContainer = document.getElementById("chatContainer");
 const chatForm = document.getElementById("chatForm");
 const messageInput = document.getElementById("messageInput");
@@ -16,129 +22,6 @@ let users = [];
 let activeUserId = null;
 let activeFilter = "all";
 
-/* ========================================
-          Socket.IO Connection
-   ======================================== */
-
-const socket = io();
-
-// Connection established
-
-socket.on('connect', () => {
-
-    console.log('Socket.IO connected successfully');
-
-    console.log('Socket ID:', socket.id);
-
-});
-
-// Authentication confirmation
-
-socket.on('connection-success', (data) => {
-
-    console.log(data.message);
-
-    console.log('Authenticated User ID:', data.userId);
-
-});
-
-// Receive real-time messages
-
-socket.on('new-message', (data) => {
-
-    try {
-
-        console.log('New Message:', data);
-
-        receiveMessage(data);
-
-    } catch (error) {
-
-        console.error('Receive Message Error:', error);
-
-    }
-
-});
-
-// Receive online/offline status
-
-socket.on('user-status', (data) => {
-    updateUserStatus(data);
-});
-
-// Disconnection
-
-socket.on('disconnect', (reason) => {
-
-    console.log('Socket.IO disconnected');
-
-    console.log('Reason:', reason);
-
-});
-
-// Connection error
-
-socket.on('connect_error', (error) => {
-
-    console.error(
-        'Socket.IO Connection Error:',
-        error.message
-    );
-
-});
-
-// Reconnection
-
-socket.io.on('reconnect', (attempt) => {
-
-    console.log('Reconnected successfully');
-
-    console.log('Attempts:', attempt);
-
-});
-
-// Reconnection attempt
-
-socket.io.on('reconnect_attempt', (attempt) => {
-
-    console.log('Reconnection attempt:', attempt);
-
-});
-
-socket.on("message-read", (data) => {
-
-    const user = users.find(
-
-        u => Number(u.id) === Number(data.receiverId)
-
-    );
-
-    if (!user) return;
-
-    user.messages.forEach(message => {
-
-        if (
-            message.type === "sent" &&
-            new Date(message.time) <= new Date(data.readAt)
-        ) {
-
-            message.isRead = true;
-
-            message.readAt = data.readAt;
-
-        }
-
-    });
-
-    renderUsers();
-
-    if (getActiveUser()?.id === user.id) {
-
-        renderMessages();
-
-    }
-
-});
 
 async function markMessagesAsRead(senderId) {
 
@@ -1015,3 +898,22 @@ document.getElementById("backButton").addEventListener("click", () => {
 });
 
 window.addEventListener("DOMContentLoaded", loadUsers);
+
+// Initialize Socket.IO event handlers
+
+initializeSocketHandlers(socket, {
+
+    receiveMessage,
+    updateUserStatus,
+
+    getUsers: () => users,
+
+    renderUsers,
+    renderMessages,
+    getActiveUser
+
+});
+
+// Establish socket connection
+
+socket.connect();
