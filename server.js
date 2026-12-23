@@ -20,6 +20,7 @@ require('./models/relations/relationModels');
 
 const authRouter = require('./routes/authRoute');
 const chatRouter = require('./routes/chatRoute');
+const groupRouter = require('./routes/groupRoute');
 
 app.use(express.json());
 app.use(cookieParser());
@@ -30,5 +31,6 @@ app.use(express.static(
 
 app.use('/', authRouter);
 app.use('/chat', chatRouter);
+app.use('/groups', groupRouter);
 
 startServer(server);

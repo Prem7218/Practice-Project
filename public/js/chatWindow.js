@@ -1,9 +1,24 @@
 "use strict";
 
+import {
+    loadPage,
+    mergeMessages,
+    sendGroupMessage
+} from './groupMessages.js';
+
+import getGroups from './api/getGroups.js';
 import initializeSocketHandlers from './handlers/index.js';
 
 const socket = io({
-    autoConnect: false
+
+  autoConnect: false,
+  reconnection: true,
+  reconnectionAttempts: 10,
+  reconnectionDelay: 1000,
+  reconnectionDelayMax: 5000,
+  randomizationFactor: 0.5,
+  timeout: 10000
+
 });
 
 const chatContainer = document.getElementById("chatContainer");
@@ -19,9 +34,137 @@ const sendButton = document.getElementById("sendButton");
 let isSending = false;
 
 let users = [];
-let activeUserId = null;
+let activeConversationId = null;
 let activeFilter = "all";
 
+function mergeConversations(personalUsers, groups) {
+
+    const personalChats = personalUsers.map(user => ({
+
+        ...user,
+
+        group: false,
+
+        conversationId: `user:${user.id}`,
+
+        messages: user.messages || [],
+
+        unread: Number(user.unread || 0)
+
+    }));
+
+
+    const groupChats = groups.map(group => ({
+
+        ...group,
+
+        group: true,
+
+        conversationId: `group:${group.id}`,
+
+        messages: group.messages || [],
+
+        unread: Number(group.unread || 0)
+
+    }));
+
+
+    const conversations = [
+
+        ...personalChats,
+
+        ...groupChats
+
+    ];
+
+
+    conversations.sort((a, b) => {
+
+        const firstTime =
+            Date.parse(a.lastMessageTime) || 0;
+
+        const secondTime =
+            Date.parse(b.lastMessageTime) || 0;
+
+        return secondTime - firstTime;
+
+    });
+
+
+    return conversations;
+
+}
+
+async function loadConversations() {
+  
+  const [personal, groups] = await Promise.allSettled([
+    
+    fetch("/chat/users", {credentials: "include"}).then(async response => {
+    
+      const body = await response.json();
+      const list = body.data?.users ?? body.data ?? body.users ?? body;
+    
+      if (!response.ok || body.status === false || !Array.isArray(list)) {
+        throw new Error(body.message || "Could not load contacts");
+      }
+    
+      return list;
+    
+    }),
+    
+    getGroups()
+  
+  ]);
+  
+  const people = personal.value ?? [];
+  const joined = Array.isArray(groups.value) ? groups.value : [];
+  
+  users = mergeConversations(people, joined);
+  
+  activeConversationId = users[0]?.conversationId ?? null;
+  
+  renderUsers();
+
+  renderMessages();
+
+  resizeInput();
+
+  if (!users.length) {
+    
+    chatTitle.textContent = "No conversations";
+    chatStatus.textContent = "";
+    headerAvatar.replaceChildren();
+    chatMessages.replaceChildren();
+  
+  }
+  for (const result of [personal, groups]) {
+    
+    if (result.status === "rejected") {
+      usersList.prepend(createElement("div","empty-state",result.reason.message));
+    }
+  }
+}
+
+function getLastMessagePreview(user) {
+
+    if (!user.lastMessage) {
+      return user.group
+        ? "Group created"
+        : "Start a conversation";
+    }
+
+
+    if (user.isMyMessage) {
+        return `You: ${user.lastMessage}`
+    }
+
+
+    if (user.group) {
+        return `${user.lastSenderName}: ${user.lastMessage}`;
+    }
+
+    return user.lastMessage;
+}
 
 async function markMessagesAsRead(senderId) {
 
@@ -47,11 +190,8 @@ async function markMessagesAsRead(senderId) {
         return data.data;
 
     } catch (error) {
-
         console.error("Read Status Error:", error);
-
         throw error;
-
     }
 
 }
@@ -85,19 +225,16 @@ function formatLastSeen(lastSeen) {
     }
 
     if (date.toDateString() === yesterday.toDateString()) {
-
-        return `Last seen yesterday at ${time}`;
-
+      return `Last seen yesterday at ${time}`;
     }
 
     return `Last seen ${date.toLocaleDateString("en-IN")} at ${time}`;
-
 }
 
 function updateUserStatus(data) {
 
     const user = users.find(
-        u => Number(u.id) === Number(data.userId)
+        u => !u.group && Number(u.id) === Number(data.userId)
     );
 
     if (!user) return;
@@ -112,7 +249,7 @@ function updateUserStatus(data) {
 
     renderUsers();
 
-    if (getActiveUser()?.id === user.id) {
+    if (getActiveUser() === user) {
 
         renderMessages();
 
@@ -122,7 +259,7 @@ function updateUserStatus(data) {
 async function receiveMessage(msg) {
 
     const user = users.find(
-        u => Number(u.id) === Number(msg.senderId)
+        u => !u.group && Number(u.id) === Number(msg.senderId)
     );
 
     if (!user) return;
@@ -145,7 +282,7 @@ async function receiveMessage(msg) {
     user.messages.push(newMessage);
 
     const isChatOpen =
-        Number(activeUserId) === Number(user.id) &&
+        activeConversationId === user.conversationId &&
         document.visibilityState === "visible" &&
         (
             window.innerWidth > 700 ||
@@ -182,33 +319,90 @@ async function receiveMessage(msg) {
 
 }
 
-async function loadUsers() {
-  try {
-    const resp = await fetch("/chat/users");
-    const data = await resp.json();
+// Receive Real-Time Group Messages
 
-    if (!resp.ok || !data.status) {
-      throw new Error(data.message || "Failed to fetch users");
+function receiveGroupMessage(row) {
+
+    try {
+
+        // Find the corresponding group
+
+        const group = users.find(user =>
+
+            user.conversationId === `group:${row.groupId}`
+
+        );
+
+        if (!group) return;
+
+
+        // Prevent duplicate messages
+
+        const added = mergeMessages(group, [row]);
+
+        if (!added) return;
+
+
+        // Check whether group conversation is open
+
+        const isChatOpen =
+
+            getActiveUser() === group &&
+
+            document.visibilityState === "visible" &&
+
+            (
+                window.innerWidth > 700 ||
+                chatContainer.classList.contains("chat-open")
+            );
+
+
+        // Update unread count
+
+        if (!row.isMine && !isChatOpen) {
+
+            group.unread = (group.unread || 0) + 1;
+
+        }
+
+
+        // Update latest message details
+
+        const latest = group.messages.at(-1);
+
+        group.lastMessage = latest.text;
+
+        group.lastMessageTime = latest.time;
+
+        group.lastSenderName = latest.sender;
+
+        group.lastSenderId = latest.senderId;
+
+        group.isMyMessage = latest.type === "sent";
+
+
+        // Render active group conversation
+
+        if (getActiveUser() === group) {
+
+            renderMessages();
+
+        }
+
+
+        // Update conversation sidebar
+
+        renderUsers();
+
+    } catch (error) {
+
+        console.error(
+            "Receive Group Message Error:",
+            error
+        );
+
     }
 
-    users = data.data;
-
-    activeUserId = users[0]?.id ?? null;
-
-    renderUsers();
-    renderMessages();
-    resizeInput();
-
-    if (activeUserId === null) {
-      chatTitle.textContent = "No conversations";
-      chatStatus.textContent = "";
-      headerAvatar.replaceChildren();
-      chatMessages.replaceChildren();
-    }
-
-  } catch (error) {
-    console.error("Load Users Error:", error);
-  }
 }
 
 async function saveMessage(receiverId, message) {
@@ -256,7 +450,7 @@ function createElement(tag, className, text) {
 }
 
 function getActiveUser() {
-  return users.find((user) => user.id === activeUserId);
+  return users.find((user) => user.conversationId === activeConversationId);
 }
 
 function formatTime(time) {
@@ -345,9 +539,9 @@ function renderUsers() {
   });
 
   filteredUsers.sort((a, b) => {
-    const timeA = Date.parse(a.messages.at(-1)?.time) || 0;
+    const timeA = Date.parse(a.messages.at(-1)?.time || a.lastMessageTime) || 0;
 
-    const timeB = Date.parse(b.messages.at(-1)?.time) || 0;
+    const timeB = Date.parse(b.messages.at(-1)?.time || b.lastMessageTime) || 0;
 
     return timeB - timeA;
   });
@@ -364,9 +558,9 @@ function renderUsers() {
     const userItem = createElement("button", "user-item");
 
     userItem.type = "button";
-    userItem.dataset.id = user.id;
+    userItem.dataset.id = user.conversationId;
 
-    if (user.id === activeUserId) {
+    if (user.conversationId === activeConversationId) {
       userItem.classList.add("active");
     }
 
@@ -378,11 +572,10 @@ function renderUsers() {
 
     const lastMessage = user.messages.at(-1);
 
-    let preview = "Start a conversation";
-
-    if (lastMessage) {
-      preview = (lastMessage.type === "sent" ? "You: " : "") + lastMessage.text;
-    }
+    const preview = lastMessage
+      ? (lastMessage.type === "sent" ? "You: " : "") + lastMessage.text
+      : getLastMessagePreview(user);
+    const previewTime = lastMessage?.time || user.lastMessageTime;
 
     const messagePreview = createElement("span", "last-message", preview);
 
@@ -390,12 +583,12 @@ function renderUsers() {
 
     const userMeta = createElement("div", "user-meta");
 
-    if (lastMessage) {
+    if (previewTime) {
 
       const time = createElement(
         "span",
         "last-time",
-        formatTime(lastMessage.time),
+        formatTime(previewTime),
       );
 
       userMeta.appendChild(time);
@@ -410,7 +603,7 @@ function renderUsers() {
     userItem.append(avatar, userInfo, userMeta);
 
     userItem.addEventListener("click", () => {
-      selectUser(user.id);
+      selectUser(user.conversationId);
     });
 
     usersList.appendChild(userItem);
@@ -421,9 +614,9 @@ function renderUsers() {
                   Select User
     ======================================== */
 
-async function selectUser(userId) {
+async function selectUser(conversationId) {
 
-    activeUserId = userId;
+    activeConversationId = conversationId;
 
     const user = getActiveUser();
 
@@ -443,11 +636,14 @@ async function selectUser(userId) {
 
     // Group read receipts are not implemented yet
 
-    if (user.group) return;
+    if (user.group) {
+      await showHistory(user);
+      return;
+    }
 
     try {
 
-        await markMessagesAsRead(userId);
+        await markMessagesAsRead(user.id);
 
         user.unread = 0;
 
@@ -463,7 +659,7 @@ async function selectUser(userId) {
 
         renderUsers();
 
-        if (activeUserId === userId) {
+        if (activeConversationId === conversationId) {
 
             renderMessages();
 
@@ -480,11 +676,43 @@ async function selectUser(userId) {
 
 }
 
+// Load Group Message History
+
+async function showHistory(group, older = false) {
+
+    const pending = loadPage(group, older);
+
+    // Display loading state
+
+    if (getActiveUser() === group) {
+
+        renderMessages(older);
+
+    }
+
+    // Wait for API response
+
+    await pending;
+
+    // Update currently active conversation
+
+    if (getActiveUser() === group) {
+
+        renderMessages(older);
+
+    }
+
+    // Update sidebar
+
+    renderUsers();
+
+}
+
 /*  ========================================
           Render Individual Chat
     ======================================== */
 
-function renderMessages() {
+function renderMessages(keepPosition = false) {
   const user = getActiveUser();
 
   if (!user) return;
@@ -492,7 +720,7 @@ function renderMessages() {
   chatTitle.textContent = user.name;
 
   chatStatus.textContent = user.group
-    ? "Group conversation"
+    ? user.memberCount + " members · " + user.role
     : user.online
         ? "Online"
         : formatLastSeen(user.lastSeen);
@@ -501,14 +729,57 @@ function renderMessages() {
 
   headerAvatar.replaceChildren(createAvatar(user));
 
+  const oldHeight = chatMessages.scrollHeight;
+
+  const oldTop = chatMessages.scrollTop;
+
   chatMessages.replaceChildren();
+
+
+  // Group Message Pagination
+
+  if (
+      user.group &&
+      (user.before || user.loading || user.error)
+  ) {
+
+      const button = createElement(
+
+          "button",
+
+          "dialog-button",
+
+          user.loading
+              ? "Loading messages..."
+              : user.error
+                  ? user.error + " · Retry"
+                  : "Load older messages"
+
+      );
+
+      button.type = "button";
+
+      button.disabled = Boolean(user.loading);
+
+      button.onclick = () => {
+
+          showHistory(
+              user,
+              user.error ? user.retryOlder : true
+          );
+
+      };
+
+      chatMessages.appendChild(button);
+
+  }
 
   if (user.messages.length === 0) {
     chatMessages.appendChild(
       createElement(
         "div",
         "empty-state",
-        "Start a conversation with " + user.name,
+        user.group ? "Group messaging is not available yet." : "Start a conversation with " + user.name,
       ),
     );
 
@@ -583,7 +854,14 @@ function renderMessages() {
     chatMessages.appendChild(messageContainer);
   });
 
-  scrollToLatest();
+  if (keepPosition) {
+    chatMessages.scrollTop =
+      oldTop +
+      chatMessages.scrollHeight -
+      oldHeight;
+  } else {
+      scrollToLatest();
+  }
 }
 
 /*  ========================================
@@ -601,15 +879,36 @@ chatForm.addEventListener("submit", async (event) => {
 
   if (!user || isSending) return;
 
-  if (user.group) {
-    alert("Group messaging is not implemented yet.");
-    return;
-  }
-
   isSending = true;
   sendButton.disabled = true;
 
   try {
+    
+    // Group Message
+
+    if (user.group) {
+
+        const saved = await sendGroupMessage(
+            user.id,
+            text
+        );
+
+        receiveGroupMessage(saved);
+
+        if (
+            getActiveUser() === user &&
+            messageInput.value.trim() === text
+        ) {
+
+            messageInput.value = "";
+
+            messageInput.focus();
+
+        }
+
+        return;
+    }
+
     const saveMsg = await saveMessage(user.id, text);
 
     const newMessage = {
@@ -623,7 +922,7 @@ chatForm.addEventListener("submit", async (event) => {
 
     user.messages.push(newMessage);
 
-    if(getActiveUser()?.id === user.id) {
+    if(getActiveUser() === user) {
 
       if(messageInput.value.trim() === text) {
         messageInput.value = "";
@@ -661,8 +960,7 @@ function resizeInput() {
   sendButton.disabled =
     isSending ||
     !messageInput.value.trim() ||
-    !user ||
-    user.group;
+    !user;
 }
 
 messageInput.addEventListener("input", resizeInput);
@@ -806,53 +1104,205 @@ document.addEventListener("click", (event) => {
   }
 });
 
-/* ========================================
-           Create New Group
-        ======================================== */
+/*  ========================================
+                Create New Group
+    ======================================== */
 
 const groupDialog = document.getElementById("groupDialog");
 const groupForm = document.getElementById("groupForm");
 const groupName = document.getElementById("groupName");
+const cancelGroup = document.getElementById("cancelGroup");
+const submitGroup = groupForm.querySelector('[type="submit"],button:not([type]):not(#cancelGroup)');
 
-document.getElementById("createGroupButton").addEventListener("click", () => {
-  groupName.value = "";
+groupName.maxLength = 100;
+groupName.required = true;
+cancelGroup.type = "button";
 
+const fields = createElement("div", "group-fields");
+fields.style.cssText = "display:grid;gap:10px;margin:12px 0;min-width:0";
+
+const description = document.getElementById("groupDescription") || createElement("textarea");
+description.maxLength = 500;
+
+if (!description.isConnected) {
+  description.id = "groupDescription";
+  description.placeholder = "Description (optional)";
+  description.setAttribute("aria-label", "Group description");
+  description.rows = 2;
+  fields.append(description);
+}
+
+const memberSearch = createElement("input");
+memberSearch.type = "search";
+memberSearch.placeholder = "Search people";
+memberSearch.setAttribute("aria-label", "Search people");
+
+const chips = createElement("div");
+chips.style.cssText = "display:flex;flex-wrap:wrap;gap:6px";
+
+const choices = createElement("div");
+choices.style.cssText = "max-height:24vh;overflow:auto";
+
+const feedback = createElement("div");
+feedback.setAttribute("role", "alert");
+const count = createElement("strong");
+fields.append(count, memberSearch, chips, choices, feedback);
+(groupName.closest("label") || groupName).after(fields);
+groupDialog.style.maxHeight = "90dvh";
+groupDialog.style.overflowY = "auto";
+const selected = new Set();
+let creating = false;
+
+function renderMembers() {
+
+  chips.replaceChildren();
+  choices.replaceChildren();
+  count.textContent = "Members selected · " + selected.size;
+
+  const search = memberSearch.value.trim().toLowerCase();
+
+  for (const person of users.filter(u => !u.group)) {
+
+    const id = Number(person.id);
+
+    if (selected.has(id)) {
+      const chip = createElement("button", "member-chip", person.name + " ×");
+      chip.type = "button";
+      chip.setAttribute("aria-label", "Remove " + person.name);
+      chip.onclick = () => { selected.delete(id); renderMembers(); };
+      chips.append(chip);
+    }
+
+    if (!person.name.toLowerCase().includes(search)) continue;
+
+    const row = createElement("label");
+    row.style.cssText = "display:flex;align-items:center;gap:10px;padding:8px;cursor:pointer";
+
+    const check = createElement("input");
+
+    check.type = "checkbox";
+    check.style.width = "auto";
+    check.checked = selected.has(id);
+    check.onchange = () => {
+
+      if (check.checked) selected.add(id);
+      else selected.delete(id);
+
+      renderMembers();
+      choices.querySelector('[data-member="' + id + '"]')?.focus();
+
+    };
+
+    check.dataset.member = id;
+    row.append(check, document.createTextNode(person.name));
+    choices.append(row);
+  }
+
+  if (!choices.childElementCount) choices.textContent = "No matching contacts";
+
+}
+
+document.getElementById("createGroupButton").onclick = () => {
+  groupForm.reset();
+  selected.clear();
+  feedback.textContent = "";
+  renderMembers();
   groupDialog.showModal();
+  groupName.focus();
+};
+
+memberSearch.oninput = renderMembers;
+
+cancelGroup.onclick = () => groupDialog.close();
+
+groupDialog.addEventListener("cancel", event => {
+  if (creating) event.preventDefault();
 });
 
-document.getElementById("cancelGroup").addEventListener("click", () => {
-  groupDialog.close();
-});
+// POST and socket notifications use groupId/groupName. GET uses id/name.
+function addGroup(raw) {
 
-groupForm.addEventListener("submit", (event) => {
-  event.preventDefault();
+  const id = Number(raw?.groupId ?? raw?.id);
+  const name = raw?.groupName ?? raw?.name;
 
-  const name = groupName.value.trim();
+  if (!Number.isSafeInteger(id) || id <= 0 || !name) {
+    throw new Error("Missing group details. Refresh the list before retrying.");
+  }
 
-  if (!name) return;
+  const conversationId = "group:" + id;
+  const existing = users.find(item => item.conversationId === conversationId);
 
-  const group = {
-    id: "group-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
-
-    name: name,
-    avatar: getInitials(name),
-    background: "#e9dfff",
-    color: "#744bb5",
-    online: false,
-    group: true,
-    unread: 0,
-    messages: [],
+  if (existing) return existing;
+  const item = {
+    ...raw, id, name, conversationId, group: true,
+    messages: [], unread: 0, lastMessage: "",
+    lastMessageTime: raw.createdAt || new Date().toISOString()
   };
 
-  users.push(group);
+  users.unshift(item);
+  renderUsers();
+  return item;
+}
 
-  groupDialog.close();
+socket.on("group-created", raw => {
+  try { addGroup(raw); }
+  catch (error) { console.error("Group notification:", error); }
+});
 
-  searchInput.value = "";
+groupForm.addEventListener("submit", async event => {
+  event.preventDefault();
 
-  setFilter("groups");
+  if (creating) return;
 
-  selectUser(group.id);
+  const groupTitle = groupName.value.trim();
+
+  if (!groupTitle || !selected.size) {
+    feedback.textContent = "Enter a group name and select at least one contact.";
+    return;
+  }
+
+  creating = true;
+  fields.inert = true;
+
+  groupName.readOnly = cancelGroup.disabled = true;
+
+  if (submitGroup) submitGroup.disabled = true;
+
+  feedback.textContent = "Creating group…";
+
+  try {
+    const response = await fetch("/groups", {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        groupName: groupTitle, description: description.value.trim(), members: [...selected]
+      })
+    });
+
+    const result = await response.json();
+    if (!response.ok || result.status === false || result.success === false) {
+      throw new Error(result.message || "Unable to create group");
+    }
+
+    const group = addGroup(result.data?.group ?? result.group ?? result.data);
+
+    groupDialog.close();
+    searchInput.value = "";
+    setFilter("groups");
+    await selectUser(group.conversationId);
+
+  } catch (error) {
+
+    feedback.textContent = error.message;
+
+  } finally {
+
+    creating = false;
+    fields.inert = false;
+    groupName.readOnly = cancelGroup.disabled = false;
+    if (submitGroup) submitGroup.disabled = false;
+
+  }
 });
 
 /*  ========================================
@@ -897,23 +1347,55 @@ document.getElementById("backButton").addEventListener("click", () => {
   chatContainer.classList.remove("chat-open");
 });
 
-window.addEventListener("DOMContentLoaded", loadUsers);
+await loadConversations();
 
-// Initialize Socket.IO event handlers
+
+// Load initially selected group's history
+
+if (getActiveUser()?.group) {
+
+    await showHistory(getActiveUser());
+
+}
+
+
+// Initialize Socket.IO handlers
 
 initializeSocketHandlers(socket, {
 
     receiveMessage,
+
     updateUserStatus,
 
-    getUsers: () => users,
+    getUsers: () => users.filter(user => !user.group),
 
     renderUsers,
+
     renderMessages,
+
     getActiveUser
 
 });
 
-// Establish socket connection
+
+// Receive real-time group messages
+
+socket.on("new-group-message", receiveGroupMessage);
+
+
+// Reload history after reconnection
+
+socket.io.on("reconnect", () => {
+
+    const current = getActiveUser();
+
+    if (current?.group) {
+
+        showHistory(current);
+
+    }
+
+});
+
 
 socket.connect();

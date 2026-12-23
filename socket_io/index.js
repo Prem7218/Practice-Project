@@ -8,6 +8,9 @@ const isOnlineUser = require('./user/isOnlineUser');
 const socketAuth = require('./socketAuth');
 const connectEmit = require('./connEmit');
 
+const groupRoom = require('./group/groupRoom');
+const groupCreated = require('./group/groupCreated');
+
 let io = null;
 
 function initializeWebServer(server) {
@@ -44,9 +47,19 @@ function sendToUser(userId, data) {
     return userRoom(userId, data, io);
 }
 
+function sendToGroup(groupId, data) {
+    return groupRoom(groupId, data, io);
+}
+
+function notifyGroupCreated(group, memberIds) {
+    return groupCreated(group, memberIds, io);
+}
+
 module.exports =  {
     initializeWebServer,
     isUserOnline,
     updatePresence,
-    sendToUser
+    sendToUser,
+    sendToGroup,
+    notifyGroupCreated
 };

@@ -3,6 +3,8 @@ const socket_disconnect = require("./disconnect");
 const socket_error = require("./error");
 const conn_confirm = require("./conn_confirm");
 
+const joinGroups = require('./group/joinGroups');
+
 module.exports = (io, {
   isUserOnline,
   updatePresence
@@ -18,6 +20,15 @@ module.exports = (io, {
 
     // Join personal room
     socket.join(room);
+    
+    joinGroups(socket, userId).catch((error) => {
+      
+      console.error(
+        'Group Joining Error: ',
+        error.message
+      );
+
+    });
 
     // Disconnection event
     socket_disconnect(socket, userId, {
