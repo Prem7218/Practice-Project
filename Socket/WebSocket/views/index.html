@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Chat</title>
+</head>
+<body>
+  <h3>Web Sockets</h3>
+
+  <input id="msg" placeholder="Type a message" />
+  <button onclick="send()">Send</button>
+  <ul id="chat"></ul>
+  
+  <script>
+
+    const url = 'ws://localhost:3000';
+
+    const chat = document.getElementById('chat');
+    const input = document.getElementById('msg');
+
+    const socket = new WebSocket(url);
+
+    socket.onopen = () => {
+      console.log('Connected to server');
+    }
+
+    function getMessage(message) {
+      const li = document.createElement('li');
+      
+      li.innerText = message;
+      chat.append(li);
+    }
+
+    socket.onmessage = async (event) => {
+
+      const message = await event.data.text();
+
+      getMessage(message);
+    }
+
+    function send() {
+      const text = input.value.trim();
+
+      if(!text) return;
+
+      if(socket.readyState === WebSocket.OPEN) {
+        
+        socket.send(text);
+
+        input.value = '';
+
+      } else {
+        console.log('WebSocet is not connected');
+      }
+    }
+
+    input.addEventListener('keydown', (event) => {
+      
+      if(event.key === 'Enter') {
+        send();
+      }
+
+    });
+
+    socket.onclose = () => {
+      console.log('Disconnected');
+    }
+
+    socket.onerror = (error) => {
+      console.log('WebSocket Error: ', error);
+    }
+
+  </script>
+</body>
+</html>
