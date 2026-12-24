@@ -1,12 +1,13 @@
 
-const cookieParser = require('cookie-parser');
-const startServer = require('./utils/startServer');
-const express = require('express');
 const http = require('http');
 const path = require('path');
+const express = require('express');
+
+const cookieParser = require('cookie-parser');
+const startServer = require('./utils/startServer');
 
 const {
-    initializeWebServer 
+    initializeWebServer
 } = require('./socket_io/index');
 
 const app = express();
