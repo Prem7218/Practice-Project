@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Chat</title>
+</head>
+<body>
+  <h3>Web Sockets</h3>
+
+  <input id="msg" placeholder="Type a message" />
+  <button onclick="send()">Send</button>
+  <ul id="chat"></ul>
+  
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+
+    const url = 'ws://localhost:3000';
+
+    const chat = document.getElementById('chat');
+    const input = document.getElementById('msg');
+
+    const socket = new io(url);
+
+    function getMessage(data) {
+      const li = document.createElement('li');
+      
+      li.innerText = `User: ${data.userId} said: ${data.message}`;
+      chat.append(li);
+    }
+
+    socket.on('chat-message', (object) => {
+      getMessage(object);
+    })
+    
+    function send() {
+      const message = document.getElementById('msg').value;
+      socket.emit('chat-message', message);
+    }
+
+    input.addEventListener('keydown', (event) => {
+      
+      if(event.key === 'Enter') {
+        send();
+      }
+
+    });
+
+  </script>
+</body>
+</html>
