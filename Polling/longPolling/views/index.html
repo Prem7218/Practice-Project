@@ -16,14 +16,22 @@
     const url = 'http://localhost:3001';
     const chat = document.getElementById('chat');
 
-    async function fetchMessages() {
+    async function poll() {
       
-      console.log('Do I have any message?');
+      console.log('Poll started');
       
       const res = await fetch(`${url}/messages`);
       const data = await res.json();
       
-      chat.innerHTML = data.map(m => `<li>${m.text}</li>`).join('');
+      data.forEach((item) => {
+        const li = document.createElement('li');
+        li.innerText = item.text;
+        chat.append(li);
+      });
+
+      console.log('Poll Closed');
+
+      poll();
     }
 
     async function send() {
@@ -35,6 +43,8 @@
         body: JSON.stringify({ text })
       });
     }
+
+    poll();
   </script>
 </body>
 </html>

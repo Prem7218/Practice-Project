@@ -36,7 +36,6 @@ app.post('/messages', (req, res) => {
     res.sendStatus(200);
 });
 
-
 app.listen(
     3001, 
     () => console.log('Polling server running on port 3001'
