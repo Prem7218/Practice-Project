@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Chat</title>
+</head>
+<body>
+  <h3>Polling Chat</h3>
+
+  <input id="msg" placeholder="Type a message" />
+  <button onclick="send()">Send</button>
+  <ul id="chat"></ul>
+  
+  <script>
+    const url = 'http://localhost:3001';
+    const chat = document.getElementById('chat');
+
+    async function fetchMessages() {
+      
+      console.log('Do I have any message?');
+      
+      const res = await fetch(`${url}/messages`);
+      const data = await res.json();
+      
+      chat.innerHTML = data.map(m => `<li>${m.text}</li>`).join('');
+    }
+
+    async function send() {
+      const text = document.getElementById('msg').value.trim();
+      
+      await fetch(`${url}/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+    }
+
+    setInterval(fetchMessages, 200);
+  </script>
+</body>
+</html>
