@@ -3,49 +3,343 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simple Chat</title>
+  <title>Private Chat</title>
 </head>
 <body>
-  <h3>Web Sockets</h3>
 
-  <input id="msg" placeholder="Type a message" />
-  <button onclick="send()">Send</button>
-  <ul id="chat"></ul>
-  
+  <h3>One-to-One Private Chat</h3>
+
+  <!-- Login Section -->
+
+  <div id="loginSection">
+
+      <input
+          type="password"
+          id="code"
+          placeholder="Enter login code"
+      />
+
+      <button onclick="connectUser()">
+          Connect
+      </button>
+
+  </div>
+
+  <p id="status">Disconnected</p>
+
+  <!-- Chat Section -->
+
+  <div id="chatSection" hidden>
+
+      <h4 id="currentUser"></h4>
+
+      <label for="receiver">Send To:</label>
+
+      <select id="receiver">
+
+          <option value="">
+              Select User
+          </option>
+
+      </select>
+
+      <br><br>
+
+      <input
+          id="msg"
+          placeholder="Type a message"
+          maxlength="1000"
+      />
+
+      <button onclick="send()">Send</button>
+
+      <ul id="chat"></ul>
+
+  </div>
+
   <script src="/socket.io/socket.io.js"></script>
-  <script>
 
-    const url = 'ws://localhost:3000';
+  <script>
 
     const chat = document.getElementById('chat');
     const input = document.getElementById('msg');
+    const receiver = document.getElementById('receiver');
+    const statusElement = document.getElementById('status');
 
-    const socket = new io(url);
+    let currentUser = null;
 
-    function getMessage(data) {
-      const li = document.createElement('li');
-      
-      li.innerText = `User: ${data.userId} said: ${data.message}`;
-      chat.append(li);
-    }
+    let messages = [];
+    let contacts = [];
+    let onlineUsers = [];
 
-    socket.on('chat-message', (object) => {
-      getMessage(object);
-    })
-    
-    function send() {
-      const message = document.getElementById('msg').value;
-      socket.emit('chat-message', message);
-    }
+    // Initialize Socket.IO
 
-    input.addEventListener('keydown', (event) => {
-      
-      if(event.key === 'Enter') {
-        send();
+    const socket = io({
+      autoConnect: false
+    });
+
+    // Connect User
+
+    function connectUser() {
+
+      const code = document
+        .getElementById('code')
+        .value.trim();
+
+      if(!code) {
+        alert('Enter login code');
+        return;
       }
+
+      socket.auth = { code };
+
+      socket.connect();
+
+    }
+
+    // Connection Successful
+
+    socket.on('connect', () => {
+      console.log('Connect: ', socket.id);
+
+      statusElement.textContent = '🟢 Connected';
 
     });
 
-  </script>
+    // Receive User Details
+
+    socket.on('session', (data) => {
+
+      currentUser = data.me;
+
+      contacts = data.contacts;
+
+      messages = data.messages;
+
+      document.getElementById(
+        'loginSection'
+      ).hidden = true;
+
+      document.getElementById(
+        'chatSection'
+      ).hidden = false;
+
+      document.getElementById(
+        'currentUser'
+      ).textContent = `Logged in as: ${currentUser}`;
+
+      renderUsers();
+
+      renderMessages();
+
+    });
+
+    // Receive Online Users
+
+    socket.on('online', (users) => {
+
+      onlineUsers = users;
+
+      renderUsers();
+
+    });
+
+    // Display Users
+
+    function renderUsers() {
+
+      const selectedUser = receiver.value;
+
+      receiver.replaceChildren();
+
+      const defaultOption = 
+        document.createElement('option');
+
+      defaultOption.value = '';
+
+      defaultOption.textContent = 'Select User';
+
+      receiver.append(defaultOption);
+
+      contacts.forEach(user => {
+
+        const option = 
+          document.createElement('option');
+
+          option.value = user;
+
+          const isOnline = onlineUsers.includes(user);
+
+          option.textContent = isOnline
+            ? `🟢 ${user}`
+            : `⚫ ${user}`;
+
+          receiver.append(option);
+
+      });
+
+      receiver.value = selectedUser;
+
+    }
+
+    // Receive Private Message
+
+    socket.on('private-message', (data) => {
+      
+      console.log('Received: ', data);
+
+      messages.push(data);
+
+      renderMessages();
+
+    });
+
+    // Display Private Messages
+
+    function renderMessages() {
+
+      chat.replaceChildren();
+
+      const selectedUser = receiver.value;
+
+      messages.forEach(data => {
+
+        const isMyMessage = 
+          data.from === currentUser;
+      
+        const partner = isMyMessage
+            ? data.to
+            : data.from;
+
+        if (partner !== selectedUser) return;
+
+        const li = document.createElement('li');
+
+        const sender = isMyMessage
+            ? 'You'
+            : data.from;
+
+        const time = new Date(
+            data.time
+        ).toLocaleTimeString();
+
+        li.textContent =
+            `${sender}: ${data.text} (${time})`;
+
+        li.style.color = isMyMessage
+            ? 'blue'
+            : 'green';
+
+        chat.append(li);
+
+      });
+
+    }
+            
+    // Send Private Message
+
+    function send() {
+
+      const text = input.value.trim();
+
+      const to = receiver.value;
+
+      if (!socket.connected) {
+
+          alert('Server disconnected');
+
+          return;
+
+      }
+
+      if (!to) {
+
+          alert('Select a receiver');
+
+          return;
+
+      }
+
+      if (!text) return;
+
+      socket.timeout(5000).emit(
+
+          'private-message',
+
+          {
+              to,
+              text
+          },
+
+          (error, response) => {
+
+              if (error) {
+
+                  console.log('Message unconfirmed');
+
+                  return;
+
+              }
+
+              if (response.error) {
+
+                  alert(response.error);
+
+                  return;
+
+              }
+
+              console.log('Message accepted');
+
+          }
+
+      );
+
+      input.value = '';
+
+    }
+
+    // Change Conversation
+
+    receiver.addEventListener('change', () => {
+
+        renderMessages();
+
+    });
+
+    // Enter Key
+
+    input.addEventListener('keydown', (event) => {
+
+        if (event.key === 'Enter') {
+
+            send();
+
+        }
+
+    });
+
+    // Disconnect
+
+    socket.on('disconnect', (reason) => {
+
+        console.log('Disconnected:', reason);
+
+        statusElement.textContent = '🔴 Disconnected';
+
+    });
+
+    // Connection Error
+
+    socket.on('connect_error', (error) => {
+
+        console.error(error.message);
+
+        statusElement.textContent = error.message;
+
+    });
+
+</script>
+
 </body>
 </html>
