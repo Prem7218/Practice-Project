@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LoopDesk · Design walkthrough</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ef;color:#163937;font:15px/1.55 system-ui,sans-serif}main{max-width:1060px;margin:5vh auto;padding:20px}header,footer,.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:18px}b{font-size:20px;letter-spacing:-.6px}b:before{content:"";display:inline-block;width:15px;height:15px;border:5px solid #157969;border-radius:50% 50% 0 50%;vertical-align:middle;margin-right:9px}small,.label{font:600 11px/1.5 system-ui;letter-spacing:1.3px;text-transform:uppercase;color:#54706c}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);background:white;border:1px solid #d4dcd7;border-radius:20px;overflow:hidden;box-shadow:0 12px 35px #203e3310}
+aside{background:#113b38;color:#fff;padding:26px 19px;display:flex;flex-direction:column;gap:14px}aside small{color:#a1c6b9}aside .person{border-bottom:1px solid #ffffff25;padding-bottom:22px;margin-bottom:12px}aside strong{display:block;font-size:17px}aside .current{background:#29534d;border-radius:10px;padding:13px}aside .foot{margin-top:auto;color:#c2d8cd;font-size:13px}
+article{min-height:500px;padding:30px 36px;overflow-wrap:anywhere}.bar{padding-bottom:18px;border-bottom:1px solid #dce4df;color:#536a65;font-size:13px}h1{font-size:clamp(23px,3vw,32px);line-height:1.2;margin:18px 0 10px;letter-spacing:-.8px}p{margin:8px 0 16px}section{margin:22px 0}.tag{display:inline-block;padding:5px 11px;border-radius:30px;background:#e0f3e8;color:#146249;font-size:13px;font-weight:650}.late{background:#fce9d9;color:#963f0b}.card{padding:18px;border-radius:12px;border:1px solid #dae3de;margin:15px 0}.muted{color:#516964;font-size:14px}.quote{border-left:3px solid #51a08d;background:#f2f7f4;padding:12px 16px;margin:15px 0}.quote p{margin:5px 0}button,input,textarea,select{font:inherit;color:inherit;max-width:100%;border:1px solid #c9d6cf;border-radius:9px;background:white;padding:10px 14px;min-height:44px}button,select{cursor:pointer}button{font-weight:600}button.primary{color:white;background:#116657;border-color:#116657}button:hover{box-shadow:0 0 0 2px #62aa99}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,h1:focus-visible{outline:3px solid #c67924;outline-offset:3px}input,textarea{width:100%;margin-top:6px}label{display:block;font-size:14px;font-weight:600;margin-bottom:14px}textarea{resize:vertical;font-weight:400}footer{margin-top:16px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}header label{margin:0}select{margin-left:6px}.narrow{max-width:400px}
+@media(max-width:700px){main{padding:12px;margin:0 auto}.shell{display:block}aside{padding:14px 18px;gap:6px}aside .foot,aside .current{display:none}aside .person{margin:0;padding:0;border:none}article{padding:18px;min-height:360px}button{font-size:14px}.actions button{flex:1 1 auto}}
+.narrow .shell{display:block}.narrow aside{padding:14px 18px}.narrow aside .foot,.narrow aside .current{display:none}.narrow aside .person{margin:0;padding:0;border:none}.narrow article{padding:18px}
+</style>
+<main id="app">
+<header><b>LoopDesk</b><label>Scene <select id="scene"></select></label></header>
+<div class="shell">
+<aside><div class="person" id="actor"></div><div class="current" id="view"></div><div class="foot">Design walkthrough<br>Fictional data · No messages sent</div></aside>
+<article id="screen" aria-live="polite"></article>
+</div>
+<footer><div class="row"><button id="start">Start in chat</button><button id="width" aria-pressed="false">Mobile preview</button></div><span class="muted">Scripted scenes · January 2027 · IST</span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const names=['Group chat','Propose work','Owner invitation','Accepted','Overdue queue','Private draft','Follow-up sent','Owner response','Blocked','Propose extension','Review extension','Revised deadline','Completed','Declined','Empty queue','Expired invitation','Stale draft','Access denied','Loading','Offline','Extension rejected','Source message','Direct chat','Lapsed extension']
+names.push('Blocker cleared','Lapsed date rejected')
+names.forEach((n,i)=>$('scene').add(new Option(n,i)))
+let group=true, draft='',blocker='',title=''
+const clean=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function reset(){group=true;draft='Could you share the docs link or let me know what’s blocked?';blocker='Waiting for access to the API sandbox.';title='Share API documentation'}
+function show(i){
+ $('scene').value=i
+ if(i===0)group=true
+ if(i===22)group=false
+ const owner=[2,3,7,8,9,11,13,15,24].includes(i), denied=i===17
+ const source=group?'Demo team · Group':'Mira · Direct'
+ const q='<div class="quote"><small>'+source+' · Mon 4 Jan</small><p>Mira · I’ll share the API docs by Tuesday at 4 pm.</p></div>'
+ const original='Tue 5 Jan · 16:00 IST',future='Thu 7 Jan · 12:00 IST'
+ const btn=(n,t,primary=false)=>'<button data-go="'+n+'" class="'+(primary?'primary':'')+'">'+t+'</button>'
+ const card=s=>'<div class="card">'+s+'</div>'
+ const who=owner?'Mira · Owner':'Dev · Requester'
+ $('actor').innerHTML='<small>Viewing as</small><strong>'+(denied?'Sam · Other viewer':who)+'</strong>'
+ const view=[0,1,22,21].includes(i)?'Messages':denied?'Private work':owner?'My work':'Waiting on others'
+ $('view').textContent=view
+ let state='',heading=clean(title),content='',buttons=[],day=i<=3||i===13||i===22?'Mon 4 Jan':[23,25].includes(i)?'Fri 8 Jan':'Wed 6 Jan'
+ switch(i){
+ case 0:case 22:heading=source;content='<p>Dev · What do we still need for the demo?</p>'+q;buttons=[[1,'Propose task'],[group?22:0,group?'Try direct chat':'Try group chat']];break
+ case 1:heading='Propose a task';content=q+'<label>Task title<input id="title" required maxlength="120"></label>'+card('Owner · Mira<br>Due · '+original+'<br><span class="muted">Asia/Kolkata · UTC+05:30</span>')+'Only you and Mira can see the request. Mira must accept first.';buttons=[[2,'Send proposal'],[group?0:22,'Cancel']];break
+ case 2:state='Pending';content='Dev invited you · Due '+original+q;buttons=[[3,'Accept'],[13,'Decline'],[15,'Simulate expiry']];break
+ case 3:state='Active';content=card('Accepted by Mira · Due '+original)+'This will appear in the overdue list if it is still open after the deadline.';buttons=[[4,'Advance to Wednesday']];break
+ case 4:state='Overdue · 1';heading='Waiting on others';content=card('<strong>'+clean(title)+'</strong><p>Mira · Due '+original+'</p>Accepted Monday · No follow-up yet');buttons=[[5,'Draft follow-up'],[21,'Open source'],[14,'Try empty view']];break
+ case 5:state='Overdue';content='<label>Private message to Mira<textarea id="draft" rows="3" maxlength="1000"></textarea></label><p class="muted">Only the two of you can read this. One follow-up every 24 hours.</p>';buttons=[[6,'Send privately'],[4,'Cancel'],[16,'Simulate change']];break
+ case 6:state='Sent · Wed 10:00';content=card('Dev → Mira<p>'+clean(draft)+'</p>')+'Next follow-up available Thursday at 10:00 IST if still overdue.';buttons=[[7,'View as Mira']];break
+ case 7:state='Overdue';content=card('Dev · Wed 10:00<p>'+clean(draft)+'</p>')+'<label>Blocker note<textarea maxlength="1000" id="blocker"></textarea></label>';buttons=[[8,'Report blocker'],[12,'Complete']];break
+ case 8:state='Blocked · Overdue';content=card(clean(blocker))+'Agreed deadline · '+original;buttons=[[9,'Propose new date'],[24,'Clear blocker'],[12,'Complete']];break
+ case 9:heading='Request more time';content=card('Agreed · '+original+'<br>Proposed · '+future)+'Dev must approve this change. Follow-ups pause during review.';buttons=[[10,'Send for review'],[8,'Cancel']];break
+ case 10:case 23:state=i===23?'Proposal lapsed':'Review requested';content=card('Mira · '+clean(blocker)+'<p>Agreed · '+original+'<br>Requested · '+future+'</p>')+'Still blocked and overdue. Follow-ups paused.';buttons=i===23?[[25,'Reject expired date']]:[[11,'Approve'],[20,'Reject']];break
+ case 11:state='Blocked · Date approved';content=card('New deadline · '+future)+'Dev approved the change. This task is no longer overdue.';buttons=[[12,'Complete work']];break
+ case 12:state='Completed';content=card('Mira marked this task complete.')+'Closed · No more follow-ups.';buttons=[[14,'View overdue list']];break
+ case 13:state='Declined';content='This request is closed. No deadline was accepted.';buttons=[[group?0:22,'Return to chat']];break
+ case 14:heading='Nothing overdue';content='You’re all caught up. Pending invitations stay in their own list.';buttons=[[group?0:22,'Back to chat']];break
+ case 15:state='Expired';content='The deadline passed before you accepted. Dev can send a new proposal.';buttons=[[group?0:22,'View as Dev']];break
+ case 16:heading='Task changed';content='Mira completed this task while you were editing. Nothing was sent.'+card('Unsent draft · '+clean(draft));buttons=[[12,'Review latest']];break
+ case 17:heading='Work unavailable';content='This item is unavailable or you no longer have access.';buttons=[[14,'Switch to Dev']];break
+ case 18:heading='Loading work…';content='Checking current access and deadlines.';buttons=[[4,'Simulate success'],[19,'Simulate failure']];break
+ case 19:heading='Connection lost';content='Sending is paused. Your unsent draft is still here.';buttons=[[5,'Retry and review']];break
+ case 20:state='Blocked · Overdue';content='New date rejected. The agreed date remains '+original+'.'+card('Last follow-up · Wed 10:00 IST');buttons=[[8,'View as Mira']];break
+ case 21:heading='Original message';content=q;buttons=[[4,'Back to task']];break
+ case 24:state='Active · Overdue';content='Blocker cleared. Original deadline · '+original;buttons=[[12,'Complete']];break
+ case 25:state='Blocked · Overdue';content='Expired proposal rejected. The last follow-up was more than 24 hours ago.';buttons=[[14,'Explore empty state']];break
+ }
+ $('screen').innerHTML='<div class="bar"><span>'+view+'</span><span>'+day+' · IST</span></div><section>'+(state?'<span class="tag '+(state.toLowerCase().includes('overdue')?'late':'')+'">'+state+'</span>':'')+'<h1 tabindex="-1">'+heading+'</h1>'+content+'<div class="actions">'+buttons.map(([n,t],j)=>btn(n,t,!j)).join('')+'</div></section>'
+ for(const [id,value] of Object.entries({title,draft,blocker}))if($(id))$(id).value=value
+ $('screen').querySelector('h1').focus({preventScroll:true})
+}
+$('screen').onclick=e=>{
+ if(!e.target.matches('[data-go]'))return
+ const n=Number(e.target.dataset.go)
+ for(const id of ['title','draft','blocker'])if($(id)&&([2,6,8,16].includes(n))){
+ const value=$(id).value.trim();if(!value){$(id).setCustomValidity('Enter a value to continue.');$(id).reportValidity();return}
+ if(id==='title')title=value
+ if(id==='draft')draft=value
+ if(id==='blocker')blocker=value
+ }
+ show(n)
+}
+$('screen').oninput=e=>e.target.setCustomValidity('')
+$('scene').onchange=e=>show(Number(e.target.value))
+$('start').onclick=()=>{reset();show(0)}
+$('width').onclick=()=>{const on=$('app').classList.toggle('narrow');$('width').setAttribute('aria-pressed',String(on));$('width').textContent=on?'Full width':'Mobile preview'}
+reset();show(4)
+</script>
+</html>

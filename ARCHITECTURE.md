@@ -1,8 +1,10 @@
 # Chat application architecture
 
+For the working invitation flow, see [Stage 4 setup](docs/BUILD.md). For the full plan, see the [Stage 3 system architecture](docs/design/README.md). It keeps the two existing message tables and adds private task activity. The optional conversation consolidation described below is outside the pilot.
+
 The application runs as one Node.js process backed by MySQL. Express handles sign-in, history and writes. Socket.IO pushes changes to connected browsers. **A successful send means the database stored the message.** Only a later read update records that the recipient's client marked it read.
 
-The current unit of conversation is a pair of users. The `group` flag changes presentation only. [Group conversations](#group-conversations) describes a proposed extension. All sections before [Recommended changes](#recommended-changes) describe the checked-in code.
+**Scope update at commit `81555fc`.** The diagrams, HTTP table and event list below cover the original direct-message flow. The application now also mounts [group routes](routes/groupRoute.js) at `/groups`. Authenticated users can create and list groups. The [group message controller](controllers/group/message.js) checks membership for history and sending. [Group delivery](socket_io/group/groupRoom.js) emits `new-group-message` to personal rooms. The implementation uses [separate group models](models/group/). [Group conversations](#group-conversations) describes an optional future schema consolidation.
 
 ## Runtime structure
 
@@ -39,7 +41,7 @@ flowchart LR
 
 | Component | Responsibility and source |
 |---|---|
-| Entry point | [server.js](server.js) attaches Socket.IO, registers associations, parses JSON and cookies, serves `public/` and mounts both routers. [startServer.js](utils/startServer.js) authenticates the DB connection, calls `db.sync()` and then listens on `PORT` or 5000. Startup failure exits the process. |
+| Entry point | [server.js](server.js) attaches Socket.IO, registers associations, parses JSON and cookies, serves `public/` and mounts auth, direct, group and task routers. [startServer.js](utils/startServer.js) authenticates the DB connection, checks both task tables and then listens on `PORT` or 5000. Startup failure exits the process. |
 | Browser | [Auth form](public/js/authPage.js) and [chat window](public/js/chatWindow.js) drive the [HTML views](views/). Chat keeps users, messages, selection and filters in memory. Theme persists in local storage. Clear chat only clears the local array. Reloading restores stored history. |
 | HTTP | [Routes](routes/) dispatch to [controllers](controllers/) for validation and page delivery. [Services](services/) query models and write Express responses through [response helpers](utils/response.js). |
 | Live updates | [Socket server](socket_io/index.js) owns the Socket.IO instance. [Browser handlers](public/js/handlers/) apply events and redraw affected views. |
@@ -48,8 +50,8 @@ flowchart LR
 ## Identity and sessions
 
 1. Registration validates name, email, phone and password, checks email availability and hashes the password with bcrypt at cost 10. Sign-in compares the submitted password with the stored hash.
-2. [Auth service](services/authService.js) signs JWTs containing `userId` and `email` with separate secrets. It sets HttpOnly, SameSite=Lax, Secure cookies named `token` (15 minutes) and `refreshToken` (7 days).
-3. [HTTP middleware](controllers/authentication/authenticate.js) checks the access cookie first. Without it, a supplied Bearer token takes precedence over refresh. An expired access cookie or absent access credentials trigger refresh verification. Invalid Bearer credentials fail directly. The middleware loads the user without `pass` and assigns `req.user`. Refresh sets a new access cookie with Secure enabled only in production.
+2. [Auth service](services/authService.js) signs JWTs containing `userId` and `email` with separate secrets. It sets HttpOnly, SameSite=Lax cookies with Secure on HTTPS named `token` (15 minutes) and `refreshToken` (7 days).
+3. [HTTP middleware](controllers/authentication/authenticate.js) checks the access cookie first. Without it, a supplied Bearer token takes precedence over refresh. An expired access cookie or absent access credentials trigger refresh verification. Invalid Bearer credentials fail directly. The middleware loads the user without `pass` and assigns `req.user`. Refresh sets a new access cookie with Secure enabled on HTTPS.
 4. [Socket authentication](socket_io/socketAuth.js) verifies the access cookie and claims at connection time. It stores the ID in `socket.data.userId`. It performs no database lookup or refresh. A reconnect after expiry can fail until an HTTP request renews the cookie. Established sockets have no expiry timer.
 
 ## HTTP contract
@@ -109,7 +111,7 @@ Alice has ID 17 and Bob has ID 42. The sender's submitting tab uses the HTTP res
 | `message-read` | Original sender's personal room | senderId, receiverId, readAt, updatedCount |
 | `user-status` | All connected clients | userId, isOnline and, when offline, lastSeen |
 
-**Presence.** Each tab joins `user:<id>`. [Connection](socket_io/connEmit.js) and [disconnect](socket_io/disconnect.js) handlers schedule updates on first join and last departure. A [per-user promise queue](socket_io/user/userPresence.js) serializes socket-driven database writes and rechecks occupancy before broadcasting. Sign-in independently sets `isOnline=true` without awaiting the save. A login without a socket or a process crash can leave stored presence stale. The user list derives online status from local room membership.
+**Presence.** Each tab joins `user:<id>`. [Connection](socket_io/connEmit.js) and [disconnect](socket_io/disconnect.js) handlers schedule updates on first join and last departure. A [per-user promise queue](socket_io/user/userPresence.js) serializes socket-driven database writes and rechecks occupancy before broadcasting. A process crash can leave stored presence stale. The user list derives online status from local room membership.
 
 **Browser state.** The browser loads history via `/chat/users` and connects the socket independently. A live event can race the initial snapshot. The list maps rows to `text`, `time` and `sent` or `received`, while the history endpoint returns database fields. The list mapper references `readAt` but the query omits it. The [receipt handler](public/js/handlers/messageRead.js) marks outgoing messages through the supplied timestamp. The server updates every unread row in that direction, including any that arrived before the update but after the browser rendered.
 
@@ -146,14 +148,14 @@ erDiagram
 
 Both user references declare restricted deletion. Messages start with `isRead=false` and nullable `readAt`. The [message model](models/userChattingModel.js) declares indexes on `(senderId, receiverId, createdAt)` for directional history and `(receiverId, isRead)` for unread queries. The [user model](models/authModel.js) disables automatic timestamps.
 
-The two incremental migrations assume existing tables. The presence migration allows null `lastseen` while the model requires `lastSeen` with a default. Startup sync and migration history are separate ways of creating schema state. Verify the deployed schema before applying migrations to a database created by sync.
+The two historical add-column migrations assume existing tables. The Stage 4 [migration runner](scripts/migrate.js) bootstraps an empty database or checks the six existing chat tables before adding Task and TaskEvent. Startup never synchronizes schemas.
 
 ## Recommended changes
 
 ### First release priorities
 
-1. **Configuration.** Rotate the database password committed in both configuration files. Use a dedicated database account and one environment-based configuration for runtime and migrations. Validate database settings, `JWT_SECRET` and `JWT_REFRESH_SECRET` at startup. Align cookie options across login and refresh.
-2. **Request isolation.** Move the shared sign-in errors object in [authController.js](controllers/authController.js) inside `signIn`. A failed validation currently affects future requests. Align phone validation with the ten-character database field.
+1. **Configuration.** Rotate the database password exposed in earlier commits before publication. Runtime and migration settings now share [one validator](config/settings.js).
+2. **Validation.** Sign-in now creates its own error map. Align phone validation with the ten-character database field.
 3. **History cost.** With N peers, the list service performs one user query plus N history queries and sends every message. Return only latest previews and unread aggregates. Fetch a selected conversation in pages using a stable `(createdAt, messageId)` cursor. Include read timestamps consistently.
 4. **Recovery.** Give each send a client-generated ID unique per sender. Return the existing row on retry. Buffer events during snapshot loading, merge by message ID and resync on reconnect. Send a last-visible message ID with read updates to bound the affected rows.
 5. **Deployment.** Begin with one Node process behind an HTTPS reverse proxy forwarding HTTP and Socket.IO traffic. Run versioned migrations before deployment. Monitor database latency, connection failures, send errors and reconnects. Back up MySQL and test restoring it.

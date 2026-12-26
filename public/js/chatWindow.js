@@ -7,6 +7,7 @@ import {
 } from './groupMessages.js';
 
 import getGroups from './api/getGroups.js';
+import { propose, registerSourceNavigation } from './tasks.js';
 import initializeSocketHandlers from './handlers/index.js';
 
 const socket = io({
@@ -529,7 +530,7 @@ function renderUsers() {
 
   const filteredUsers = users.filter((user) => {
     const matchesSearch = 
-    user.name.toLowerCase().includes(search)
+    user.name.toLowerCase().includes(search) ||
     user.email?.toLowerCase().includes(search);
 
     const matchesFilter =
@@ -781,7 +782,7 @@ function renderMessages(keepPosition = false) {
       createElement(
         "div",
         "empty-state",
-        user.group ? "Group messaging is not available yet." : "Start a conversation with " + user.name,
+        user.group ? "Send the first message to this group." : "Start a conversation with " + user.name,
       ),
     );
 
@@ -805,6 +806,7 @@ function renderMessages(keepPosition = false) {
       "div",
       "message-container " + message.type,
     );
+    messageContainer.dataset.messageId = message.messageId;
 
     if (message.type === "received") {
       const avatarUser = {
@@ -849,6 +851,11 @@ function renderMessages(keepPosition = false) {
         timestamp.appendChild(readStatus);
     }
 
+    const taskButton = createElement('button', 'task-trigger', '+ Task');
+    taskButton.type = 'button';
+    taskButton.setAttribute('aria-label', 'Propose a task from this message');
+    taskButton.onclick = () => propose(user, message);
+    timestamp.append(taskButton);
     content.append(messageBubble, timestamp);
 
     messageContainer.appendChild(content);
@@ -1349,6 +1356,24 @@ document.getElementById("backButton").addEventListener("click", () => {
   chatContainer.classList.remove("chat-open");
 });
 
+registerSourceNavigation(async source => {
+  const chat = users.find(u => (source.kind === 'group' ? u.conversationId : u.directConversationId) === source.conversationId);
+  if (!chat) throw new Error('Reload chat to locate this conversation.');
+  await selectUser(chat.conversationId);
+  while (chat.group && !chat.error && chat.before && !chat.loading &&
+         !chat.messages.some(m => Number(m.messageId) === source.messageId)) {
+    const previous = chat.before;
+    await showHistory(chat,true);
+    if (chat.before === previous) break;
+  }
+  const target = chatMessages.querySelector('[data-message-id="' + source.messageId + '"]');
+  if (!target || getActiveUser() !== chat || chat.error) throw new Error('Could not locate the message. Refresh the chat.');
+  return () => requestAnimationFrame(() => {
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center'});
+  });
+});
 await loadConversations();
 
 

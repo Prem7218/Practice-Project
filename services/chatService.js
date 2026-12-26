@@ -142,6 +142,7 @@ const allUsers = async (currentUserId, res) => {
 
         return {
           id: user.userId,
+          directConversationId: 'direct:' + [currentUserId, user.userId].sort((a,b) => a-b).join(':'),
           email: user.email,
           name: user.name,
           avatar: user.avatar,

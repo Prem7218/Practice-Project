@@ -16,11 +16,9 @@ let io = null;
 function initializeWebServer(server) {
 
     io = new Server(server, {
-        cors: {
-            origin:
-                process.env.NODE_ENV === "production"
-                    ? false
-                    : ['http://localhost:5000'],
+        cors: { origin: process.env.APP_ORIGIN },
+        allowRequest(req, done) {
+            done(null, !req.headers.origin || req.headers.origin === process.env.APP_ORIGIN);
         },
     });
 

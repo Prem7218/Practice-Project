@@ -3,7 +3,6 @@ const path = require('path');
 const authService = require('../services/authService');
 const { sendErrorResp, validateEmail, validatePassword, validateName, validatePhone } = require("../utils/response");
 
-const errors = {};
 
 const loadPage = (req, res) => {
   // Already authenticated
@@ -19,7 +18,8 @@ const loadPage = (req, res) => {
 }
 
 const signIn = (req, res) => {
-  const { email, password } = req.body;
+  const errors = {};
+  const { email, password } = req.body || {};
 
   validateEmail(email, errors);
   validatePassword(password, errors);
@@ -35,7 +35,7 @@ const signIn = (req, res) => {
 };
 
 const signUp = (req, res) => {
-  const { name, email, phone, password } = req.body;
+  const { name, email, phone, password } = req.body || {};
 
   const errors = {};
 

@@ -6,7 +6,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/css/chatWindow.css" />
-    <title>Orbit Chat</title>
+    <link rel="stylesheet" href="/css/tasks.css">
+    <title>LoopDesk</title>
 </head>
 
 <body>
@@ -17,7 +18,7 @@
 
         <nav class="navigation">
 
-            <div class="logo" title="Orbit Chat">
+            <div class="logo" title="LoopDesk">
                 <svg viewBox="0 0 24 24">
                     <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H3l2.2-4.8A8.5 8.5 0 1 1 21 11.5Z"/>
                     <path d="M8 10h9M8 14h6"/>
@@ -77,6 +78,7 @@
                     <p>All your conversations</p>
                 </div>
 
+                <button id="openWork" class="work-button" type="button">Work</button>
                 <button class="create-button"
                     id="createGroupButton"
                     title="Create group"
@@ -171,7 +173,7 @@
                 <div id="headerAvatar"></div>
 
                 <div class="chat-title-container">
-                    <h2 id="chatTitle">Orbit Chat</h2>
+                    <h2 id="chatTitle">LoopDesk</h2>
                     <p id="chatStatus">Loading conversations...</p>
                 </div>
 
@@ -384,6 +386,85 @@
 
     </dialog>
 
+    <dialog id="proposal" class="task-panel" aria-labelledby="proposalHeading">
+      <form id="proposalForm">
+        <header><h2 id="proposalHeading">Propose a task</h2>
+          <button type="button" class="work-button" data-close>Cancel</button></header>
+        <blockquote id="taskSource"></blockquote>
+        <label>Task title<input id="taskTitle" required maxlength="120" autocomplete="off"></label>
+        <label>Owner<select id="taskOwner" required></select></label>
+        <label>Deadline<input id="taskDue" type="datetime-local" required></label>
+        <label>Time zone<select id="taskZone" required></select></label>
+        <label id="offsetLabel" hidden>Which offset?<select id="taskOffset"></select></label>
+        <p id="proposalPreview"></p>
+        <p>Only you and the owner can see this task. It starts when they accept.</p>
+        <p id="proposalStatus" role="status"></p>
+        <button class="work-button primary" id="submitProposal" disabled>Send proposal</button>
+      </form>
+    </dialog>
+    <dialog id="workPanel" class="task-panel" aria-labelledby="workHeading">
+      <header><h2 id="workHeading">Work</h2>
+        <button type="button" class="work-button" data-close>Close</button></header>
+      <div id="workCounts" aria-label="Task counts" role="group">
+        <button data-bucket="overdue"><strong>–</strong>Overdue</button>
+        <button data-bucket="pending"><strong>–</strong>Pending</button>
+        <button data-bucket="open"><strong>–</strong>All open</button>
+      </div>
+      <div class="work-filters">
+        <select id="workRole" aria-label="Role">
+          <option value="owner">My work</option><option value="requester">Waiting on others</option>
+        </select>
+        <select id="workBucket" aria-label="Task status">
+          <option value="pending">Pending</option><option value="open">Open</option>
+          <option value="overdue">Overdue</option><option value="closed">Closed</option>
+        </select>
+      </div>
+      <p id="workStatus" role="status"></p>
+      <div id="workList"></div>
+      <button class="work-button" id="moreWork" hidden>Load more</button>
+    </dialog>
+    <dialog id="taskChange" class="task-panel" aria-labelledby="changeHeading">
+      <form id="changeForm">
+        <header>
+          <h2 id="changeHeading"></h2>
+          <button type="button" class="work-button" data-close>Cancel</button>
+        </header>
+        <h3 id="changeTitle"></h3>
+        <p id="changeParties"></p>
+        <div class="date-pair">
+          <div>Agreed deadline<strong id="agreedDeadline"></strong></div>
+          <div id="proposedPanel" hidden>Requested deadline<strong id="requestedDeadline"></strong></div>
+        </div>
+        <p id="changeExplanation"></p>
+        <label id="changeNoteBox" hidden><span id="changeLabel"></span>
+          <textarea id="changeNote" maxlength="1000" rows="3"></textarea>
+        </label>
+        <div id="extensionFields" hidden>
+          <label>New deadline<input type="datetime-local" id="extensionTime"></label>
+          <label>Time zone<select id="extensionZone"></select></label>
+          <label id="extensionChoice" hidden>Which UTC offset?<select id="extensionOffset"></select></label>
+          <p id="extensionPreview"></p>
+        </div>
+        <p id="changeStatus" role="status"></p>
+        <button class="work-button primary" id="saveChange" type="submit"></button>
+        <button class="work-button" id="rejectChange" type="submit" hidden>Reject request</button>
+      </form>
+    </dialog>
+    <dialog id="privateThread" class="task-panel" aria-labelledby="threadHeading">
+      <header><h2 id="threadHeading">Private activity</h2>
+        <button id="closeThread" class="work-button" data-close>Close</button></header>
+      <h3 id="threadTitle"></h3>
+      <p id="threadAudience"></p>
+      <div id="threadEvents" tabindex="0" aria-label="Task history"></div>
+      <p id="threadStatus" role="status"></p>
+      <form id="followForm" hidden>
+        <label>Private follow-up<textarea id="followNote" rows="3" maxlength="1000" required></textarea></label>
+        <p>One follow-up per task every 24 hours. Nothing is posted in chat.</p>
+        <button class="work-button primary" id="sendFollow">Send privately</button>
+        <button type="button" class="work-button" id="cancelFollow" data-close>Cancel</button>
+      </form>
+    </dialog>
+    <button id="returnToWork" class="work-button primary" hidden>Back to work</button>
     <script src="/socket.io/socket.io.js"></script>
     
     <script 

@@ -23,7 +23,7 @@ const generateAccessToken = (res, user) => {
 
     res.cookie('token', accessToken, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: process.env.APP_ORIGIN.startsWith('https:'),
         sameSite: 'lax',
         path: '/',
         maxAge: 15 * 60 * 1000
@@ -61,6 +61,9 @@ const authenticateUser = async (req, res, next) => {
             return next();
         }
 
+        if (req.baseUrl === '/api/v1/tasks') {
+            return res.status(401).json({ error: { code: 'SESSION_REQUIRED', message: 'Sign in again.' }, serverNow: new Date() });
+        }
         return sendErrorResp(
             res,
             401,
@@ -202,10 +205,8 @@ const authenticateUser = async (req, res, next) => {
             return unauthorized();
         }
 
-        console.error(
-            'Authentication Error:',
-            error.message
-        );
+        console.error('Authentication Error:', error.name);
+        if (req.baseUrl === '/api/v1/tasks') return next(error);
 
         return sendErrorResp(
             res,

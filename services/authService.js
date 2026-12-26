@@ -28,18 +28,18 @@ const setAuthCookies = (res, user) => {
     expiresIn: "7d",
   });
 
-  const isProduction = process.env.NODE_ENV === "production";
+  const secure = process.env.APP_ORIGIN.startsWith('https:');
 
   res.cookie("token", accessToken, {
     httpOnly: true,
-    secure: true,
+    secure,
     sameSite: "lax",
     maxAge: 15 * 60 * 1000, // 15 minutes
   });
 
   res.cookie("refreshToken", refreshToken, {
     httpOnly: true,
-    secure: true,
+    secure,
     sameSite: "lax",
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
   });
@@ -65,7 +65,7 @@ const registerUser = async (res, { name, password, email, phone }) => {
 
     return sendSuccessResp(res, 201, "User Registered Successfully!");
   } catch (error) {
-    console.error("RegisterUser Error:", error);
+    console.error("RegisterUser Error:", error.name);
     return sendErrorResp(res, 500, "RegisterUser: Internal Server Error");
   }
 };
@@ -86,12 +86,9 @@ const loginUser = async (res, { email, password }) => {
 
     setAuthCookies(res, user);
 
-    user.isOnline = true;
-    user.save();
-
     return sendSuccessResp(res, 200, "Login Successful!");
   } catch (error) {
-    console.error("LoginUser Error:", error);
+    console.error("LoginUser Error:", error.name);
     return sendErrorResp(res, 500, "LoginUser: Internal Server Error");
   }
 };

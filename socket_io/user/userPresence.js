@@ -40,3 +40,5 @@ module.exports = (userId, io) => {
     }
   });
 };
+
+module.exports.drain = () => Promise.allSettled([...presenceQueue.values()]);
