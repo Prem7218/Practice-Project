@@ -528,7 +528,9 @@ function renderUsers() {
   const search = searchInput.value.toLowerCase().trim();
 
   const filteredUsers = users.filter((user) => {
-    const matchesSearch = user.name.toLowerCase().includes(search);
+    const matchesSearch = 
+    user.name.toLowerCase().includes(search)
+    user.email?.toLowerCase().includes(search);
 
     const matchesFilter =
       activeFilter === "all" ||

@@ -88,6 +88,7 @@ const allUsers = async (currentUserId, res) => {
       },
       attributes: [
         "userId", 
+        "email",
         "name", 
         "avatar",
         "background",
@@ -141,6 +142,7 @@ const allUsers = async (currentUserId, res) => {
 
         return {
           id: user.userId,
+          email: user.email,
           name: user.name,
           avatar: user.avatar,
           background: user.background,
@@ -230,10 +232,6 @@ const postMessage = async (res, { senderId, receiverId, message }) => {
             message: message.trim(),
             isRead: false
         });
-
-        console.log('Sender ID:', senderId);
-        console.log('Receiver ID:', receiverId);
-        console.log('Message ID:', newMessage.messageId);
 
         sendToUser(receiverId, {
 

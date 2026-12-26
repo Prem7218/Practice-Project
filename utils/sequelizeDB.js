@@ -11,7 +11,7 @@ const db = new Sequelize(
         // port: 3306,
         dialect: process.env.DIALECT,
         dialectOptions: {
-        allowPublicKeyRetrieval: true
+            allowPublicKeyRetrieval: true
         },
         logging: false
     }

@@ -7,10 +7,13 @@ async function request(url, options) {
 }
 
 export async function sendGroupMessage(id, message) {
+  
   const result = await request('/groups/' + id + '/messages', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    method: 'POST', 
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ message })
   });
+
   return result.message;
 }
 
